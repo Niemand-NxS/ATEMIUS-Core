@@ -6,7 +6,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ATEMIUS: Core - v13.5.1</title>
+    <title>ATEMIUS: Core - v13.10.5</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         * {
@@ -593,6 +593,20 @@
             border-color: rgba(0,255,231,0.18) !important;
         }
 
+        /* V13.10: Upgrade-Inhalt blendet erst NACH der Level-Up-Animation ein;
+           der Hintergrund von #upgradeScreen selbst ist sofort sichtbar (via .menu-overlay.active) */
+        #upgradeContentWrap {
+            transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            opacity: 0;
+            transform: translateY(14px) scale(0.97);
+            pointer-events: none;
+        }
+        #upgradeContentWrap.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
         /* ── Language buttons ── */
         #langButtonGrid button {
             transition: all 0.15s;
@@ -623,6 +637,16 @@
             transform: scale(1.03);
         }
 
+        /* ── RESET button: same design, red ── */
+        #adminResetBtn {
+            box-shadow: 0 0 12px rgba(248,113,113,0.25);
+            transition: all 0.2s;
+        }
+        #adminResetBtn:hover {
+            box-shadow: 0 0 24px rgba(248,113,113,0.45), 0 0 6px rgba(248,113,113,0.2) inset;
+            transform: scale(1.03);
+        }
+
         /* ── Scrollbar: match accent ── */
         ::-webkit-scrollbar { width: 5px; }
         ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
@@ -631,6 +655,39 @@
             border-radius: 3px;
         }
         ::-webkit-scrollbar-thumb:hover { background: rgba(0,255,231,0.5); }
+
+        /* ── Controls Tab: key-bind buttons ── */
+        .key-bind-btn {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            background: rgba(5, 10, 25, 0.85);
+            border: 1px solid rgba(0, 255, 231, 0.3);
+            color: #00e5ff;
+            cursor: pointer;
+            min-width: 72px;
+            text-align: center;
+            transition: all 0.15s;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            outline: none;
+        }
+        .key-bind-btn:hover {
+            border-color: rgba(0, 255, 231, 0.65);
+            box-shadow: 0 0 10px rgba(0, 255, 231, 0.2);
+        }
+        .key-bind-btn.listening {
+            border-color: #fbbf24 !important;
+            color: #fbbf24 !important;
+            background: rgba(251, 191, 36, 0.1) !important;
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.35) !important;
+            animation: pulse-border 0.9s ease-in-out infinite;
+        }
+        #settingsTabControls .bg-slate-900\/60 {
+            border-left: 2px solid rgba(0,255,231,0.25) !important;
+            background: rgba(5,10,25,0.75) !important;
+        }
 
         /* ═══════════════════════════════════════════════
            ATEMIUS HOLOGRAPHIC CORE — menu centerpiece
@@ -689,11 +746,10 @@
         .atemius-core .ac-ring.r3 { width: 58%;  height: 58%;  border-color: rgba(0,229,255,0.28); animation: ac-rot 16s linear infinite; }
         .atemius-core .ac-ring.r4 { width: 42%;  height: 42%;  border: 1px dotted rgba(127,255,212,0.35); animation: ac-rot 10s linear infinite reverse; }
         .atemius-core .ac-ring.r5 { width: 90%;  height: 90%;  border-color: rgba(0,180,220,0.10); animation: ac-rot 60s linear infinite reverse; }
-        .atemius-core.reactive .ac-ring.r1 { animation-duration: 18s; border-color: rgba(0,229,255,0.28); }
-        .atemius-core.reactive .ac-ring.r2 { animation-duration: 12s; border-color: rgba(127,255,212,0.4); }
-        .atemius-core.reactive .ac-ring.r3 { animation-duration: 8s;  border-color: rgba(0,229,255,0.5); }
-        .atemius-core.reactive .ac-ring.r4 { animation-duration: 5s; }
-        .atemius-core .ac-ring { transition: border-color 0.4s ease, animation-duration 0.4s ease; }
+        .atemius-core.reactive .ac-ring.r1 { border-color: rgba(0,229,255,0.28); }
+        .atemius-core.reactive .ac-ring.r2 { border-color: rgba(127,255,212,0.4); }
+        .atemius-core.reactive .ac-ring.r3 { border-color: rgba(0,229,255,0.5); }
+        .atemius-core .ac-ring { transition: border-color 0.4s ease; }
 
         @keyframes ac-rot {
             from { transform: translate(-50%, -50%) rotate(0deg); }
@@ -760,9 +816,7 @@
             98%           { filter: brightness(0.88); }
             99%           { filter: brightness(1.15); }
         }
-        .atemius-core.reactive .ac-core { animation-duration: 2.2s, 7s; }
-
-        /* Halo glow behind the sphere */
+        
         .atemius-core .ac-halo {
             position: absolute;
             top: 50%; left: 50%;
@@ -788,9 +842,6 @@
         .atemius-core .ac-orbit.o1 { width: 50%; height: 50%; animation: ac-rot 9s linear infinite; }
         .atemius-core .ac-orbit.o2 { width: 68%; height: 68%; animation: ac-rot 14s linear infinite reverse; }
         .atemius-core .ac-orbit.o3 { width: 86%; height: 86%; animation: ac-rot 22s linear infinite; }
-        .atemius-core.reactive .ac-orbit.o1 { animation-duration: 4.5s; }
-        .atemius-core.reactive .ac-orbit.o2 { animation-duration: 7s; }
-        .atemius-core.reactive .ac-orbit.o3 { animation-duration: 11s; }
 
         .atemius-core .ac-particle {
             position: absolute;
@@ -860,6 +911,34 @@
             }
         }
 
+        /* V13.10: Pause-icon morphs into an X (two bars rotate/cross) on pause, reverses on resume */
+        .pause-icon { position: relative; width: 28px; height: 28px; display: inline-block; }
+        .pause-bar {
+            position: absolute;
+            top: 4px;
+            width: 4px;
+            height: 20px;
+            border-radius: 2px;
+            background: currentColor;
+            filter: drop-shadow(0 0 8px rgba(0,255,231,0.6));
+            transition: left 0.3s cubic-bezier(.65,0,.35,1), transform 0.3s cubic-bezier(.65,0,.35,1);
+            transform: rotate(0deg);
+        }
+        .pause-bar-l { left: 6px; }
+        .pause-bar-r { left: 16px; }
+        #settingsIconButton.is-x .pause-bar-l { left: 12px; transform: rotate(45deg); }
+        #settingsIconButton.is-x .pause-bar-r { left: 12px; transform: rotate(-45deg); }
+
+        /* V13.10: HUD counters pop when level/kills update */
+        @keyframes hudPop { 0% { transform: scale(1); } 35% { transform: scale(1.45); } 100% { transform: scale(1); } }
+        .hud-pop { display: inline-block; animation: hudPop 0.35s cubic-bezier(.34,1.56,.64,1); }
+
+        /* V13.10: settings tab content fades in when switched */
+        @keyframes tabFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        #settingsTabAudioLang:not(.hidden), #settingsTabAdminLogin:not(.hidden), #settingsTabAdminPanel:not(.hidden), #settingsTabControls:not(.hidden) {
+            animation: tabFadeIn 0.25s ease;
+        }
+
     </style>
 </head>
 <body class="h-screen w-screen relative select-none overflow-hidden">
@@ -887,10 +966,10 @@
 
         <!-- Top Right Pause Button -->
         <button id="settingsIconButton" class="absolute top-4 right-4 z-40 p-1 text-cyan-400 hover:text-white transition-all duration-300 pointer-events-auto bg-transparent border-none outline-none focus:outline-none flex items-center justify-center hover:scale-110" title="Pause">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 drop-shadow-[0_0_8px_rgba(0,255,231,0.6)]" fill="currentColor" viewBox="0 0 24 24">
-                <rect x="5" y="3" width="4" height="18" rx="1"/>
-                <rect x="15" y="3" width="4" height="18" rx="1"/>
-            </svg>
+            <span class="pause-icon" aria-hidden="true">
+                <span class="pause-bar pause-bar-l"></span>
+                <span class="pause-bar pause-bar-r"></span>
+            </span>
         </button>
 
         <!-- UI Overlay (HUD shifted to left-16 right-16 to avoid overlapping with top edge buttons) -->
@@ -1041,7 +1120,6 @@
                 <div class="absolute" style="top: 10%; left: 15%; width: 550px; height: 550px; border-radius: 50%; background: radial-gradient(circle, rgba(0, 180, 220, 0.14) 0%, transparent 70%); filter: blur(50px); animation: ambient-drift-1 16s ease-in-out infinite;"></div>
                 <div class="absolute" style="bottom: 10%; right: 10%; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(127, 255, 212, 0.10) 0%, transparent 70%); filter: blur(60px); animation: ambient-drift-2 20s ease-in-out infinite;"></div>
             </div>
-            <canvas class="menu-orbit-canvas" data-theme="cyan" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;"></canvas>
 
             <div class="decorative-ring" style="width:500px;height:500px;top:50%;left:50%;transform:translate(-50%,-50%);border-color:rgba(0,180,220,0.07);"></div>
             <div class="decorative-ring" style="width:300px;height:300px;top:50%;left:50%;transform:translate(-50%,-50%);animation-duration:12s;animation-direction:reverse;border-color:rgba(127,255,212,0.05);"></div>
@@ -1072,7 +1150,6 @@
                     <button id="startButton" class="btn-primary" style="width:100%;padding:17px 20px;background:linear-gradient(135deg,rgba(0,229,255,0.07) 0%,rgba(0,180,210,0.14) 100%);border:1px solid rgba(0,229,255,0.55);color:#00e5ff;font-size:15px;font-weight:900;cursor:pointer;letter-spacing:4px;text-shadow:0 0 14px rgba(0,229,255,0.5);box-shadow:0 0 22px rgba(0,229,255,0.12),inset 0 0 20px rgba(0,229,255,0.04);">
                         START GAME
                     </button>
-                    <div style="text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(0,229,255,0.28);letter-spacing:3px;margin-top:-4px;">[SPACE] START &nbsp;·&nbsp; [P] SETTINGS &nbsp;·&nbsp; [L] LOGIN</div>
                     <div id="langUnsupportedHint" style="display:none;font-family:'Share Tech Mono',monospace;font-size:10px;color:#fb923c;text-align:center;padding:6px 10px;border:1px solid rgba(251,146,60,0.4);border-radius:3px;background:rgba(40,15,5,0.7);letter-spacing:0.5px;">
                       ⚠ Game only available in DEUTSCH / ENGLISH. Please switch to DE or EN.
                     </div>
@@ -1130,6 +1207,7 @@
                 <!-- Navigation Tabs -->
                 <div class="flex gap-2 border-b border-slate-900 pb-3 mb-4 text-xs font-mono">
                     <button id="tabAudioLangBtn" class="px-3 py-1.5 rounded bg-cyan-950/50 border border-cyan-500/40 text-cyan-400 font-bold">GENERAL</button>
+                    <button id="tabControlsBtn" class="px-3 py-1.5 rounded bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200">CONTROLS</button>
                     <button id="tabAdminLoginBtn" class="hidden">ADMIN LOGIN</button>
                     <button id="tabAdminPanelBtn" class="px-3 py-1.5 rounded bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed hidden">ADMIN PANEL</button>
                 </div>
@@ -1203,6 +1281,98 @@
                             </button>
                             <div id="adminLoginFeedback" class="text-xs font-bold text-center mt-2 min-h-[1.25rem]"></div>
                         </div>
+                    </div>
+
+                    <!-- TAB: CONTROLS -->
+                    <div id="settingsTabControls" class="space-y-5 hidden">
+
+                        <!-- PC: Keyboard Bindings -->
+                        <div id="ctrlPcSection" class="space-y-4">
+                            <div class="bg-slate-900/60 p-4 border border-slate-800 rounded space-y-4">
+                                <h3 class="text-xs font-bold text-cyan-400 tracking-widest uppercase border-b border-slate-800 pb-1.5" style="font-family:'Orbitron',sans-serif;">Keyboard Bindings</h3>
+                                <p class="text-[10px] text-slate-500 font-mono">Click a key to rebind it, then press the new key. <span class="text-amber-400">[ESC]</span> cancels.</p>
+
+                                <div class="grid grid-cols-1 gap-2 text-xs font-mono">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-slate-300">Move Up</span>
+                                        <button class="key-bind-btn" data-action="moveUp" id="kbMoveUp">W</button>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-slate-300">Move Down</span>
+                                        <button class="key-bind-btn" data-action="moveDown" id="kbMoveDown">S</button>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-slate-300">Move Left</span>
+                                        <button class="key-bind-btn" data-action="moveLeft" id="kbMoveLeft">A</button>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-slate-300">Move Right</span>
+                                        <button class="key-bind-btn" data-action="moveRight" id="kbMoveRight">D</button>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-slate-300">Shield</span>
+                                        <button class="key-bind-btn" data-action="shield" id="kbShield">X</button>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-slate-300">Start / Skip</span>
+                                        <button class="key-bind-btn" data-action="startGame" id="kbStartGame">SPACE</button>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-slate-300">Pause</span>
+                                        <button class="key-bind-btn" data-action="pause" id="kbPause">ESCAPE</button>
+                                    </div>
+                                </div>
+
+                                <button id="kbResetBtn" class="btn-primary px-3 py-1.5 w-full bg-slate-900 border border-slate-700 text-slate-400 hover:text-slate-200 font-bold text-[10px] rounded tracking-wider mt-1">RESET TO DEFAULTS</button>
+                            </div>
+                        </div>
+
+                        <!-- Mobile: Shield Button Settings -->
+                        <div id="ctrlMobileSection" class="space-y-4">
+                            <div class="bg-slate-900/60 p-4 border border-slate-800 rounded space-y-4">
+                                <h3 class="text-xs font-bold text-cyan-400 tracking-widest uppercase border-b border-slate-800 pb-1.5" style="font-family:'Orbitron',sans-serif;">Shield Button</h3>
+
+                                <!-- Size -->
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-mono text-slate-400">
+                                        <span>Button Size</span>
+                                        <span id="shieldSizeVal" class="text-cyan-400 font-bold">68px</span>
+                                    </div>
+                                    <input type="range" id="shieldSizeSlider" min="50" max="120" value="68" class="vol-slider" style="--val:32%">
+                                </div>
+
+                                <!-- Position presets -->
+                                <div class="space-y-1">
+                                    <span class="text-xs font-mono text-slate-400">Position</span>
+                                    <div class="grid grid-cols-3 gap-1.5 mt-1">
+                                        <button data-pos="bottom-left"   id="shieldPosLeft"   class="shield-pos-btn key-bind-btn text-[10px]">BOTTOM-LEFT</button>
+                                        <button data-pos="bottom-center" id="shieldPosCenter" class="shield-pos-btn key-bind-btn text-[10px]">BOTTOM-CENTER</button>
+                                        <button data-pos="bottom-right"  id="shieldPosRight"  class="shield-pos-btn key-bind-btn text-[10px]">BOTTOM-RIGHT</button>
+                                    </div>
+                                </div>
+
+                                <!-- Bottom & Side offset -->
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="space-y-1">
+                                        <div class="flex justify-between text-xs font-mono text-slate-400">
+                                            <span>Bottom Offset</span>
+                                            <span id="shieldOffsetBVal" class="text-cyan-400 font-bold">24px</span>
+                                        </div>
+                                        <input type="range" id="shieldOffsetB" min="8" max="80" value="24" class="vol-slider" style="--val:21%">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <div class="flex justify-between text-xs font-mono text-slate-400">
+                                            <span>Side Offset</span>
+                                            <span id="shieldOffsetSVal" class="text-cyan-400 font-bold">24px</span>
+                                        </div>
+                                        <input type="range" id="shieldOffsetS" min="8" max="80" value="24" class="vol-slider" style="--val:21%">
+                                    </div>
+                                </div>
+
+                                <button id="shieldBtnReset" class="btn-primary px-3 py-1.5 w-full bg-slate-900 border border-slate-700 text-slate-400 hover:text-slate-200 font-bold text-[10px] rounded tracking-wider">RESET SHIELD BUTTON</button>
+                            </div>
+                        </div>
+
                     </div>
 
                     <!-- TAB 3: ADMIN PANEL (Controls) -->
@@ -1308,7 +1478,8 @@
                 </div>
 
                 <!-- Settings Footer / Save button -->
-                <div class="border-t border-slate-800 pt-3 mt-3 flex justify-end">
+                <div class="border-t border-slate-800 pt-3 mt-3 flex justify-end gap-3">
+                    <button id="adminResetBtn" class="hidden btn-primary px-5 py-2 bg-gradient-to-r from-red-500 to-red-700 text-white font-bold rounded text-xs tracking-wider uppercase">RESET</button>
                     <button id="saveSettingsBtn" class="btn-primary px-5 py-2 bg-gradient-to-r from-cyan-400 to-blue-500 text-white font-bold rounded text-xs tracking-wider uppercase">SAVE & CLOSE</button>
                 </div>
 
@@ -1331,7 +1502,7 @@
             <div style="position:absolute;bottom:12px;left:12px;width:22px;height:22px;border-bottom:2px solid rgba(0,255,231,0.4);border-left:2px solid rgba(0,255,231,0.4);"></div>
             <div style="position:absolute;bottom:12px;right:12px;width:22px;height:22px;border-bottom:2px solid rgba(0,255,231,0.4);border-right:2px solid rgba(0,255,231,0.4);"></div>
 
-            <div class="w-full max-w-3xl flex flex-col items-center relative z-10">
+            <div id="upgradeContentWrap" class="w-full max-w-3xl flex flex-col items-center relative z-10">
                 <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px; width:100%;">
                     <div style="height:1px;flex-grow:1;max-width:120px;background:linear-gradient(90deg,transparent,var(--cyan));"></div>
                     <span id="upgradeSystemModText" style="font-size:10px;letter-spacing:5px;color:var(--cyan-dim);">SYSTEM MODIFICATION</span>
@@ -1435,7 +1606,6 @@
                 <div class="absolute" style="top: 20%; left: 20%; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(239, 68, 68, 0.12) 0%, transparent 70%); filter: blur(55px); animation: ambient-drift-1 15s ease-in-out infinite;"></div>
                 <div class="absolute" style="bottom: 10%; right: 15%; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(168, 85, 247, 0.08) 0%, transparent 70%); filter: blur(55px); animation: ambient-drift-2 19s ease-in-out infinite;"></div>
             </div>
-            <canvas class="menu-orbit-canvas" data-theme="red" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;"></canvas>
 
             <div class="decorative-ring" style="width:500px;height:500px;top:50%;left:50%;transform:translate(-50%,-50%);border-color:rgba(239, 68, 68, 0.08);"></div>
             <div class="decorative-ring" style="width:300px;height:300px;top:50%;left:50%;transform:translate(-50%,-50%);animation-duration:14s;animation-direction:reverse;border-color:rgba(255, 0, 110, 0.04);"></div>
@@ -1473,7 +1643,6 @@
                     <button id="restartButton" class="btn-primary" style="width:100%;padding:17px 20px;background:linear-gradient(135deg,rgba(255,59,92,0.08) 0%,rgba(200,30,60,0.16) 100%);border:1px solid rgba(255,59,92,0.55);color:var(--red);font-size:15px;font-weight:900;cursor:pointer;letter-spacing:4px;text-shadow:0 0 14px rgba(255,59,92,0.5);box-shadow:0 0 22px rgba(255,59,92,0.1),inset 0 0 20px rgba(255,59,92,0.04);">
                         SYSTEM REBOOT
                     </button>
-                    <div style="text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(255,59,92,0.28);letter-spacing:3px;margin-top:-4px;">[SPACE] / [R] RESTART &nbsp;·&nbsp; [L] LOGIN</div>
                     <!-- To Start Screen Button (ZUM STARTBILDCHIRM) -->
                     <button id="toStartScreenButton" class="btn-primary" style="width:100%;padding:13px 20px;background:linear-gradient(135deg,rgba(15,20,40,0.9) 0%,rgba(0,30,50,0.7) 100%);border:1px solid rgba(0,229,255,0.28);color:var(--cyan);font-size:12px;font-weight:700;cursor:pointer;letter-spacing:3px;text-shadow:0 0 8px rgba(0,229,255,0.25);">
                         RETURN TO MENU
@@ -1493,7 +1662,6 @@
                 <div class="absolute" style="top: 20%; left: 20%; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(100, 116, 139, 0.10) 0%, transparent 70%); filter: blur(55px); animation: ambient-drift-1 15s ease-in-out infinite;"></div>
                 <div class="absolute" style="bottom: 10%; right: 15%; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(71, 85, 105, 0.08) 0%, transparent 70%); filter: blur(55px); animation: ambient-drift-2 19s ease-in-out infinite;"></div>
             </div>
-            <canvas class="menu-orbit-canvas" data-theme="gray" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;"></canvas>
 
             <div class="decorative-ring" style="width:500px;height:500px;top:50%;left:50%;transform:translate(-50%,-50%);border-color:rgba(148,163,184,0.08);"></div>
             <div class="decorative-ring" style="width:300px;height:300px;top:50%;left:50%;transform:translate(-50%,-50%);animation-duration:14s;animation-direction:reverse;border-color:rgba(100,116,139,0.05);"></div>
@@ -1523,7 +1691,6 @@
                     <button id="pauseResumeButton" class="btn-primary" style="width:100%;padding:17px 20px;background:linear-gradient(135deg,rgba(148,163,184,0.08) 0%,rgba(100,120,150,0.15) 100%);border:1px solid rgba(203,213,225,0.45);color:#e2e8f0;font-size:15px;font-weight:900;cursor:pointer;letter-spacing:4px;text-shadow:0 0 10px rgba(203,213,225,0.3);box-shadow:0 0 18px rgba(148,163,184,0.08),inset 0 0 16px rgba(148,163,184,0.03);">
                         RESUME
                     </button>
-                    <div style="text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(148,163,184,0.28);letter-spacing:3px;margin-top:-4px;">[SPACE] / [ESC] RESUME &nbsp;·&nbsp; [P] SETTINGS &nbsp;·&nbsp; [Q] QUIT</div>
                     <!-- Settings -->
                     <button id="pauseSettingsButton" class="btn-primary" style="width:100%;padding:13px 20px;background:linear-gradient(135deg,rgba(15,20,40,0.9) 0%,rgba(25,32,50,0.7) 100%);border:1px solid rgba(100,116,139,0.35);color:#64748b;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:3px;">
                         SETTINGS
@@ -1551,11 +1718,13 @@
       #accountModal {
         position: fixed; inset: 0; z-index: 9000;
         background: radial-gradient(circle at 50% 30%, rgba(106,27,154,0.35), rgba(5,5,15,0.92) 65%);
-        display: none; align-items: center; justify-content: center;
+        display: flex; align-items: center; justify-content: center;
         font-family: 'Orbitron', sans-serif;
         backdrop-filter: blur(6px);
+        visibility: hidden; opacity: 0; transform: scale(0.96); pointer-events: none;
+        transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s;
       }
-      #accountModal.active { display: flex; }
+      #accountModal.active { visibility: visible; opacity: 1; transform: scale(1); pointer-events: auto; }
       #accountModal .nss-card {
         position: relative;
         width: min(640px, 94vw);
@@ -1634,6 +1803,7 @@
         color: #fff;
       }
       #accountModal .nss-btn:disabled { opacity:.45; cursor: not-allowed; }
+      #accountModal .nss-btn:active:not(:disabled) { transform: scale(0.96); }
       #accountModal .nss-btn-ghost {
         background: transparent; border: 1px solid rgba(191,90,242,0.3);
         color: rgba(215,123,255,0.7); padding: 8px; font-size: 10px;
@@ -1665,7 +1835,9 @@
         color: var(--nss-purple-bright); font-size: 9px; padding: 4px 8px;
         border-radius: 2px; cursor: pointer; letter-spacing: 1px;
         font-family: 'Orbitron', sans-serif; margin-left: 4px;
+        transition: all 0.15s;
       }
+      #accountModal .nss-friend-row .mini-btn:active { transform: scale(0.93); }
       #accountModal .nss-friend-row .mini-btn:hover { background: rgba(191,90,242,0.35); color:#fff; }
       #accountModal .nss-friend-row .mini-btn.danger { color:#ff8fb0; border-color: rgba(255,107,157,0.4); background: rgba(255,107,157,0.1); }
       #accountModal .nss-tabs {
@@ -1677,7 +1849,9 @@
         background: rgba(20,8,32,0.5); border: 1px solid rgba(191,90,242,0.2);
         color: rgba(215,123,255,0.6); cursor: pointer; border-radius: 2px;
         font-family: 'Orbitron', sans-serif; font-weight: 700;
+        transition: all 0.2s;
       }
+      #accountModal .nss-tab:active { transform: scale(0.95); }
       #accountModal .nss-tab.active {
         background: rgba(191,90,242,0.2); border-color: var(--nss-purple);
         color: var(--nss-purple-bright);
@@ -2359,6 +2533,7 @@
                 toStartScreenBtn: "ZUM STARTBILDSCHIRM",
                 settingsTitle: "EINSTELLUNGEN",
                 saveSettingsBtn: "SPEICHERN & SCHLIESSEN",
+                adminResetBtn: "ZURÜCKSETZEN",
                 audioHeader: "Audio-Einstellungen",
                 soundOptionLabel: "Soundeffekte & Feedback:",
                 languageHeader: "Sprachauswahl",
@@ -2555,6 +2730,7 @@
                 toStartScreenBtn: "RETURN TO MENU",
                 settingsTitle: "SETTINGS",
                 saveSettingsBtn: "SAVE & CLOSE",
+                adminResetBtn: "RESET",
                 audioHeader: "Audio Settings",
                 soundOptionLabel: "Sound Effects & Feedback:",
                 languageHeader: "Language Selection",
@@ -2727,6 +2903,13 @@
                 this.beatIndex = 0;
                 this.musicVolume = 0.4; 
                 this.sfxVolume = 0.4;   
+                this.sfxBus = null;
+                this.sfxComp = null;
+                this.reverbNode = null;
+                this.reverbSend = null;
+                this.bgmReverbSend = null;
+                this._variantMemory = {};
+                this._noiseBufferCache = null;
             }
             init() {
                 if (!this.enabled) return;
@@ -2736,11 +2919,101 @@
                 if (this.ctx && this.ctx.state === 'suspended') {
                     this.ctx.resume();
                 }
+                this.initSfxBus();
                 this.initMusic();
             }
             getRandomPitch(baseFreq, semitonesRange = 2.0) {
                 const shift = (Math.random() * 2 - 1) * semitonesRange;
                 return baseFreq * Math.pow(1.059463, shift);
+            }
+            /* V13.10 master SFX bus: glue compressor + algorithmic reverb send, shared by every one-shot SFX */
+            initSfxBus() {
+                if (!this.ctx || this.sfxBus) return;
+                this.sfxComp = this.ctx.createDynamicsCompressor();
+                this.sfxComp.threshold.setValueAtTime(-18, this.ctx.currentTime);
+                this.sfxComp.knee.setValueAtTime(18, this.ctx.currentTime);
+                this.sfxComp.ratio.setValueAtTime(3.2, this.ctx.currentTime);
+                this.sfxComp.attack.setValueAtTime(0.003, this.ctx.currentTime);
+                this.sfxComp.release.setValueAtTime(0.18, this.ctx.currentTime);
+                this.sfxComp.connect(this.ctx.destination);
+
+                this.sfxBus = this.ctx.createGain();
+                this.sfxBus.gain.value = 1;
+                this.sfxBus.connect(this.sfxComp);
+
+                try {
+                    this.reverbNode = this.ctx.createConvolver();
+                    this.reverbNode.buffer = this._buildImpulse(1.1, 2.4);
+                    this.reverbSend = this.ctx.createGain();
+                    this.reverbSend.gain.value = 0.5;
+                    this.reverbNode.connect(this.reverbSend);
+                    this.reverbSend.connect(this.sfxComp);
+                } catch (_) { this.reverbNode = null; }
+            }
+            _buildImpulse(duration, decay) {
+                const rate = this.ctx.sampleRate;
+                const length = Math.max(1, Math.floor(rate * duration));
+                const impulse = this.ctx.createBuffer(2, length, rate);
+                for (let c = 0; c < 2; c++) {
+                    const data = impulse.getChannelData(c);
+                    for (let i = 0; i < length; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+                    }
+                }
+                return impulse;
+            }
+            _noiseBuffer() {
+                if (this._noiseBufferCache) return this._noiseBufferCache;
+                const rate = this.ctx.sampleRate;
+                const length = rate * 1;
+                const buffer = this.ctx.createBuffer(1, length, rate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+                this._noiseBufferCache = buffer;
+                return buffer;
+            }
+            _distCurve(amount = 30) {
+                const samples = 1024;
+                const curve = new Float32Array(samples);
+                const deg = Math.PI / 180;
+                for (let i = 0; i < samples; i++) {
+                    const x = (i * 2) / samples - 1;
+                    curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+                }
+                return curve;
+            }
+            _sendReverb(node, amount = 0.3) {
+                if (!this.reverbNode) return;
+                try {
+                    const send = this.ctx.createGain();
+                    send.gain.value = amount;
+                    node.connect(send);
+                    send.connect(this.reverbNode);
+                } catch (_) {}
+            }
+            /* Returns a random variant index that is guaranteed to differ from the last pick for this key,
+               so frequently-replayed SFX (lasers, gems, hits...) never sound identical twice in a row */
+            _variant(key, count) {
+                if (count <= 1) return 0;
+                let idx;
+                do { idx = Math.floor(Math.random() * count); } while (idx === this._variantMemory[key]);
+                this._variantMemory[key] = idx;
+                return idx;
+            }
+            _noiseBurst(now, opts = {}) {
+                const { duration = 0.12, filterType = 'bandpass', freq = 2000, Q = 1, gainStart = 0.1, gainEnd = 0.001, dest = this.sfxBus } = opts;
+                let src = this.ctx.createBufferSource();
+                src.buffer = this._noiseBuffer();
+                let filter = this.ctx.createBiquadFilter();
+                filter.type = filterType;
+                filter.frequency.setValueAtTime(freq, now);
+                if (Q) filter.Q.setValueAtTime(Q, now);
+                let gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(gainStart, now);
+                gain.gain.exponentialRampToValueAtTime(Math.max(gainEnd, 0.0001), now + duration);
+                src.connect(filter); filter.connect(gain); gain.connect(dest);
+                src.start(now); src.stop(now + duration + 0.02);
+                return gain;
             }
             initMusic() {
                 if (!this.ctx || !this.enabled) return;
@@ -2749,6 +3022,15 @@
                 this.bgmGain = this.ctx.createGain();
                 this.bgmGain.gain.setValueAtTime(this.musicVolume * 0.05, this.ctx.currentTime); 
                 this.bgmGain.connect(this.ctx.destination);
+
+                if (this.reverbNode) {
+                    try {
+                        this.bgmReverbSend = this.ctx.createGain();
+                        this.bgmReverbSend.gain.value = 0.35;
+                        this.bgmGain.connect(this.bgmReverbSend);
+                        this.bgmReverbSend.connect(this.reverbNode);
+                    } catch (_) {}
+                }
                 
                 this.startSequencer();
             }
@@ -2797,17 +3079,25 @@
 
                 if (step % 2 === 0) { 
                     let osc = this.ctx.createOscillator();
+                    let osc2 = this.ctx.createOscillator();
+                    let filter = this.ctx.createBiquadFilter();
                     let gain = this.ctx.createGain();
-                    osc.connect(gain);
+                    osc.connect(filter); osc2.connect(filter); filter.connect(gain);
                     gain.connect(this.bgmGain);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(2600, now);
                     
                     osc.type = 'sine';
+                    osc2.type = 'triangle';
+                    osc2.detune.setValueAtTime(8, now);
                     osc.frequency.setValueAtTime(freq, now);
+                    osc2.frequency.setValueAtTime(freq, now);
                     gain.gain.setValueAtTime(0.12, now);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
                     
-                    osc.start(now);
-                    osc.stop(now + 0.95);
+                    osc.start(now); osc.stop(now + 0.95);
+                    osc2.start(now); osc2.stop(now + 0.95);
                 }
             }
             playGameBeat(now) {
@@ -2821,23 +3111,31 @@
                 const freq = bassline[step];
                 
                 let osc = this.ctx.createOscillator();
+                let sub = this.ctx.createOscillator();
                 let gain = this.ctx.createGain();
+                let subGain = this.ctx.createGain();
                 let filter = this.ctx.createBiquadFilter();
                 
                 osc.connect(filter);
                 filter.connect(gain);
                 gain.connect(this.bgmGain);
+                sub.connect(subGain);
+                subGain.connect(this.bgmGain);
                 
                 osc.type = 'sawtooth';
+                sub.type = 'sine';
                 filter.type = 'lowpass';
                 filter.frequency.setValueAtTime(300, now); 
                 
                 osc.frequency.setValueAtTime(freq, now);
+                sub.frequency.setValueAtTime(freq / 2, now);
                 gain.gain.setValueAtTime(0.22, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+                subGain.gain.setValueAtTime(0.1, now);
+                subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
                 
-                osc.start(now);
-                osc.stop(now + 0.25);
+                osc.start(now); osc.stop(now + 0.25);
+                sub.start(now); sub.stop(now + 0.25);
                 
                 if (step % 4 === 2) {
                     this.playSynthHat(now);
@@ -2854,15 +3152,19 @@
 
                 if (step % 4 === 0) {
                     let osc = this.ctx.createOscillator();
+                    let osc2 = this.ctx.createOscillator();
                     let gain = this.ctx.createGain();
-                    osc.connect(gain);
+                    osc.connect(gain); osc2.connect(gain);
                     gain.connect(this.bgmGain);
                     osc.type = 'triangle';
+                    osc2.type = 'sine';
+                    osc2.detune.setValueAtTime(-6, now);
                     osc.frequency.setValueAtTime(freq / 2, now);
+                    osc2.frequency.setValueAtTime(freq, now);
                     gain.gain.setValueAtTime(0.08, now);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
-                    osc.start(now);
-                    osc.stop(now + 1.3);
+                    osc.start(now); osc.stop(now + 1.3);
+                    osc2.start(now); osc2.stop(now + 1.3);
                 }
             }
             playSynthHat(now) {
@@ -2907,203 +3209,539 @@
                 osc.stop(now + 0.12);
             }
 
+            /* 3 variants: Pulse Beam / Zap Crack / Plasma Thump - never the same shot twice in a row */
             playLaser() {
                 this.init(); if (!this.ctx || !this.enabled) return;
-                let osc = this.ctx.createOscillator();
-                let gain = this.ctx.createGain();
-                osc.connect(gain); gain.connect(this.ctx.destination);
-                
-                osc.type = 'triangle'; 
-                
-                const startFreq = this.getRandomPitch(1300, 1.2);
-                const endFreq = this.getRandomPitch(120, 1.2);
-                osc.frequency.setValueAtTime(startFreq, this.ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + 0.12);
-                
-                gain.gain.setValueAtTime(0.12 * this.sfxVolume, this.ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.12);
-                osc.start(); osc.stop(this.ctx.currentTime + 0.12);
+                const now = this.ctx.currentTime;
+                const v = this._variant('laser', 3);
+                const shift = this.getRandomPitch(1.0, 1.3);
+                if (v === 0) {
+                    let osc = this.ctx.createOscillator();
+                    let osc2 = this.ctx.createOscillator();
+                    let filter = this.ctx.createBiquadFilter();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'sawtooth'; osc2.type = 'triangle';
+                    osc2.detune.setValueAtTime(7, now);
+                    filter.type = 'bandpass'; filter.Q.setValueAtTime(4, now);
+                    const startF = 1400 * shift, endF = 220 * shift;
+                    [osc, osc2].forEach(o => {
+                        o.frequency.setValueAtTime(startF, now);
+                        o.frequency.exponentialRampToValueAtTime(endF, now + 0.13);
+                    });
+                    filter.frequency.setValueAtTime(startF, now);
+                    filter.frequency.exponentialRampToValueAtTime(endF * 1.5, now + 0.13);
+                    gain.gain.setValueAtTime(0.1 * this.sfxVolume, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                    osc.connect(filter); osc2.connect(filter); filter.connect(gain); gain.connect(this.sfxBus);
+                    this._sendReverb(gain, 0.06);
+                    osc.start(now); osc.stop(now + 0.15);
+                    osc2.start(now); osc2.stop(now + 0.15);
+                } else if (v === 1) {
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    const startF = this.getRandomPitch(1700, 1.2) * shift, endF = this.getRandomPitch(180, 1.2) * shift;
+                    osc.frequency.setValueAtTime(startF, now);
+                    osc.frequency.exponentialRampToValueAtTime(endF, now + 0.08);
+                    gain.gain.setValueAtTime(0.09 * this.sfxVolume, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                    osc.connect(gain); gain.connect(this.sfxBus);
+                    this._noiseBurst(now, { duration: 0.05, filterType: 'highpass', freq: 4000, gainStart: 0.05 * this.sfxVolume, gainEnd: 0.001 });
+                    osc.start(now); osc.stop(now + 0.1);
+                } else {
+                    let osc = this.ctx.createOscillator();
+                    let sub = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    let subGain = this.ctx.createGain();
+                    osc.type = 'triangle'; sub.type = 'sine';
+                    const startF = 900 * shift, endF = 90 * shift;
+                    osc.frequency.setValueAtTime(startF, now);
+                    osc.frequency.exponentialRampToValueAtTime(endF, now + 0.16);
+                    sub.frequency.setValueAtTime(endF * 2, now);
+                    sub.frequency.exponentialRampToValueAtTime(endF * 0.5, now + 0.16);
+                    gain.gain.setValueAtTime(0.1 * this.sfxVolume, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+                    subGain.gain.setValueAtTime(0.08 * this.sfxVolume, now);
+                    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+                    osc.connect(gain); gain.connect(this.sfxBus);
+                    sub.connect(subGain); subGain.connect(this.sfxBus);
+                    osc.start(now); osc.stop(now + 0.18);
+                    sub.start(now); sub.stop(now + 0.18);
+                }
             }
+            /* 2 variants so enemy fire reads distinct from the player's laser */
             playEnemyLaser() {
                 this.init(); if (!this.ctx || !this.enabled) return;
-                let osc = this.ctx.createOscillator();
-                let gain = this.ctx.createGain();
-                osc.connect(gain); gain.connect(this.ctx.destination);
-                osc.type = 'triangle';
-                
-                const startFreq = this.getRandomPitch(320, 2.5);
-                const endFreq = this.getRandomPitch(60, 2.5);
-                osc.frequency.setValueAtTime(startFreq, this.ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + 0.22);
-                
-                gain.gain.setValueAtTime(0.05 * this.sfxVolume, this.ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.005, this.ctx.currentTime + 0.22);
-                osc.start(); osc.stop(this.ctx.currentTime + 0.22);
+                const now = this.ctx.currentTime;
+                const v = this._variant('elaser', 2);
+                if (v === 0) {
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    let filter = this.ctx.createBiquadFilter();
+                    osc.type = 'sawtooth';
+                    filter.type = 'lowpass'; filter.frequency.setValueAtTime(1200, now);
+                    const startFreq = this.getRandomPitch(320, 2.5);
+                    const endFreq = this.getRandomPitch(60, 2.5);
+                    osc.frequency.setValueAtTime(startFreq, now);
+                    osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.22);
+                    gain.gain.setValueAtTime(0.045 * this.sfxVolume, now);
+                    gain.gain.exponentialRampToValueAtTime(0.004, now + 0.22);
+                    osc.connect(filter); filter.connect(gain); gain.connect(this.sfxBus);
+                    osc.start(now); osc.stop(now + 0.22);
+                } else {
+                    this._noiseBurst(now, { duration: 0.18, filterType: 'bandpass', freq: 500, Q: 3, gainStart: 0.06 * this.sfxVolume, gainEnd: 0.002 });
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(this.getRandomPitch(220, 2.5), now);
+                    osc.frequency.exponentialRampToValueAtTime(this.getRandomPitch(50, 2.5), now + 0.15);
+                    gain.gain.setValueAtTime(0.03 * this.sfxVolume, now);
+                    gain.gain.exponentialRampToValueAtTime(0.002, now + 0.16);
+                    osc.connect(gain); gain.connect(this.sfxBus);
+                    osc.start(now); osc.stop(now + 0.16);
+                }
             }
             playCountdownTick(isGo = false) {
                 this.init(); if (!this.ctx || !this.enabled) return;
-                let osc = this.ctx.createOscillator();
-                let gain = this.ctx.createGain();
-                osc.connect(gain); gain.connect(this.ctx.destination);
-                
+                const now = this.ctx.currentTime;
                 if (isGo) {
-                    osc.type = 'sine';
+                    let osc = this.ctx.createOscillator();
+                    let osc2 = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'sine'; osc2.type = 'triangle';
+                    osc2.detune.setValueAtTime(5, now);
                     const startFreq = this.getRandomPitch(880, 2.0);
-                    const endFreq = this.getRandomPitch(1200, 2.0);
-                    osc.frequency.setValueAtTime(startFreq, this.ctx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + 0.25);
-                    gain.gain.setValueAtTime(0.08 * this.sfxVolume, this.ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
-                    osc.start(); osc.stop(this.ctx.currentTime + 0.25);
+                    const endFreq = this.getRandomPitch(1320, 2.0);
+                    [osc, osc2].forEach(o => {
+                        o.frequency.setValueAtTime(startFreq, now);
+                        o.frequency.exponentialRampToValueAtTime(endFreq, now + 0.25);
+                    });
+                    gain.gain.setValueAtTime(0.09 * this.sfxVolume, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                    osc.connect(gain); osc2.connect(gain); gain.connect(this.sfxBus);
+                    this._sendReverb(gain, 0.15);
+                    osc.start(now); osc.stop(now + 0.28);
+                    osc2.start(now); osc2.stop(now + 0.28);
                 } else {
-                    osc.type = 'square';
-                    const startFreq = this.getRandomPitch(600, 2.0);
-                    const endFreq = this.getRandomPitch(150, 2.0);
-                    osc.frequency.setValueAtTime(startFreq, this.ctx.currentTime);
-                    osc.frequency.setValueAtTime(endFreq, this.ctx.currentTime + 0.05);
-                    gain.gain.setValueAtTime(0.03 * this.sfxVolume, this.ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.08);
-                    osc.start(); osc.stop(this.ctx.currentTime + 0.08);
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    let filter = this.ctx.createBiquadFilter();
+                    osc.type = 'square'; filter.type = 'lowpass'; filter.frequency.setValueAtTime(2500, now);
+                    const startFreq = this.getRandomPitch(650, 2.0);
+                    const endFreq = this.getRandomPitch(160, 2.0);
+                    osc.frequency.setValueAtTime(startFreq, now);
+                    osc.frequency.setValueAtTime(endFreq, now + 0.05);
+                    gain.gain.setValueAtTime(0.035 * this.sfxVolume, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.connect(filter); filter.connect(gain); gain.connect(this.sfxBus);
+                    osc.start(now); osc.stop(now + 0.08);
                 }
             }
+            /* 4 pentatonic-ish pitches cycling through _variant so pickups never feel monotonous */
             playGemCollect() {
                 this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
+                const notes = [880, 988, 1175, 1318];
+                const v = this._variant('gem', notes.length);
+                const base = notes[v];
                 let osc = this.ctx.createOscillator();
+                let osc2 = this.ctx.createOscillator();
                 let gain = this.ctx.createGain();
-                osc.connect(gain); gain.connect(this.ctx.destination);
-                osc.type = 'sine';
-                
-                const startFreq = this.getRandomPitch(950, 4.0);
-                const endFreq = this.getRandomPitch(1400, 4.0);
-                osc.frequency.setValueAtTime(startFreq, this.ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + 0.05);
-                
-                gain.gain.setValueAtTime(0.04 * this.sfxVolume, this.ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.12);
-                osc.start(); osc.stop(this.ctx.currentTime + 0.12);
+                osc.type = 'sine'; osc2.type = 'sine';
+                osc2.detune.setValueAtTime(1200, now);
+                const startFreq = this.getRandomPitch(base * 0.85, 1.5);
+                const endFreq = this.getRandomPitch(base * 1.3, 1.5);
+                [osc, osc2].forEach(o => {
+                    o.frequency.setValueAtTime(startFreq, now);
+                    o.frequency.exponentialRampToValueAtTime(endFreq, now + 0.06);
+                });
+                gain.gain.setValueAtTime(0.045 * this.sfxVolume, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                osc.connect(gain); osc2.connect(gain); gain.connect(this.sfxBus);
+                osc.start(now); osc.stop(now + 0.13);
+                osc2.start(now); osc2.stop(now + 0.13);
             }
+            /* 2 variants: sub-bass thump + waveshaped body + filtered noise burst */
             playExplosion() {
                 this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
+                const v = this._variant('explosion', 2);
+                const shift = this.getRandomPitch(1.0, 1.5);
+
+                let sub = this.ctx.createOscillator();
+                let subGain = this.ctx.createGain();
+                sub.type = 'sine';
+                sub.frequency.setValueAtTime(110 * shift, now);
+                sub.frequency.exponentialRampToValueAtTime(28, now + 0.35);
+                subGain.gain.setValueAtTime(0.16 * this.sfxVolume, now);
+                subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                sub.connect(subGain); subGain.connect(this.sfxBus);
+                sub.start(now); sub.stop(now + 0.42);
+
                 let osc = this.ctx.createOscillator();
+                let shaper = this.ctx.createWaveShaper();
                 let gain = this.ctx.createGain();
-                osc.connect(gain); gain.connect(this.ctx.destination);
-                osc.type = 'triangle';
-                
-                const startFreq = this.getRandomPitch(120, 3.5);
-                const endFreq = this.getRandomPitch(10, 3.5);
-                osc.frequency.setValueAtTime(startFreq, this.ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + 0.3);
-                
-                gain.gain.setValueAtTime(0.12 * this.sfxVolume, this.ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
-                osc.start(); osc.stop(this.ctx.currentTime + 0.3);
+                osc.type = v === 0 ? 'triangle' : 'sawtooth';
+                shaper.curve = this._distCurve(v === 0 ? 18 : 32);
+                osc.frequency.setValueAtTime(this.getRandomPitch(120, 3.5) * shift, now);
+                osc.frequency.exponentialRampToValueAtTime(this.getRandomPitch(14, 3.5), now + 0.3);
+                gain.gain.setValueAtTime(0.1 * this.sfxVolume, now);
+                gain.gain.exponentialRampToValueAtTime(0.005, now + 0.3);
+                osc.connect(shaper); shaper.connect(gain); gain.connect(this.sfxBus);
+                this._sendReverb(gain, 0.2);
+                osc.start(now); osc.stop(now + 0.32);
+
+                this._noiseBurst(now, { duration: v === 0 ? 0.22 : 0.3, filterType: 'lowpass', freq: v === 0 ? 1800 : 900, gainStart: 0.12 * this.sfxVolume, gainEnd: 0.001 });
             }
+            /* 3 variants + noise crackle layer so repeated damage doesn't grate */
             playHurt() {
                 this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
+                const v = this._variant('hurt', 3);
+                const types = ['square', 'sawtooth', 'square'];
                 let osc = this.ctx.createOscillator();
                 let gain = this.ctx.createGain();
-                osc.connect(gain); gain.connect(this.ctx.destination);
-                osc.type = 'square';
-                
-                const startFreq = this.getRandomPitch(220, 2.0);
-                const endFreq = this.getRandomPitch(110, 2.0);
-                osc.frequency.setValueAtTime(startFreq, this.ctx.currentTime);
-                osc.frequency.setValueAtTime(endFreq, this.ctx.currentTime + 0.08);
-                
-                gain.gain.setValueAtTime(0.1 * this.sfxVolume, this.ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.18);
-                osc.start(); osc.stop(this.ctx.currentTime + 0.18);
+                osc.type = types[v];
+                const startFreq = this.getRandomPitch(220 - v * 15, 2.0);
+                const endFreq = this.getRandomPitch(100, 2.0);
+                osc.frequency.setValueAtTime(startFreq, now);
+                osc.frequency.setValueAtTime(endFreq, now + 0.08);
+                gain.gain.setValueAtTime(0.09 * this.sfxVolume, now);
+                gain.gain.exponentialRampToValueAtTime(0.008, now + 0.18);
+                osc.connect(gain); gain.connect(this.sfxBus);
+                osc.start(now); osc.stop(now + 0.18);
+                this._noiseBurst(now, { duration: 0.1, filterType: 'highpass', freq: 1500, gainStart: 0.04 * this.sfxVolume, gainEnd: 0.001 });
             }
             playPowerup() {
                 this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
                 const freqs = [330, 440, 554, 660];
                 const shiftRatio = this.getRandomPitch(1.0, 1.5);
                 freqs.forEach((f, i) => {
                     let osc = this.ctx.createOscillator();
+                    let osc2 = this.ctx.createOscillator();
                     let gain = this.ctx.createGain();
-                    osc.connect(gain); gain.connect(this.ctx.destination);
-                    osc.type = 'sine';
-                    
+                    osc.type = 'sine'; osc2.type = 'triangle';
+                    osc2.detune.setValueAtTime(1200, now);
                     const finalF = f * shiftRatio;
-                    osc.frequency.setValueAtTime(finalF, this.ctx.currentTime + i * 0.06);
-                    osc.frequency.exponentialRampToValueAtTime(finalF * 2, this.ctx.currentTime + i * 0.06 + 0.2);
-                    gain.gain.setValueAtTime(0.04 * this.sfxVolume, this.ctx.currentTime + i * 0.06);
-                    gain.gain.exponentialRampToValueAtTime(0.005, this.ctx.currentTime + i * 0.06 + 0.25);
-                    osc.start(this.ctx.currentTime + i * 0.06);
-                    osc.stop(this.ctx.currentTime + i * 0.06 + 0.25);
+                    const t = now + i * 0.06;
+                    [osc, osc2].forEach(o => {
+                        o.frequency.setValueAtTime(finalF, t);
+                        o.frequency.exponentialRampToValueAtTime(finalF * 2, t + 0.2);
+                    });
+                    gain.gain.setValueAtTime(0.045 * this.sfxVolume, t);
+                    gain.gain.exponentialRampToValueAtTime(0.005, t + 0.25);
+                    osc.connect(gain); osc2.connect(gain); gain.connect(this.sfxBus);
+                    osc.start(t); osc.stop(t + 0.25);
+                    osc2.start(t); osc2.stop(t + 0.25);
                 });
+                this._noiseBurst(now, { duration: 0.2, filterType: 'highpass', freq: 3000, gainStart: 0.03 * this.sfxVolume, gainEnd: 0.001 });
             }
             playUpgradeSelect() {
                 this.init(); if (!this.ctx || !this.enabled) return;
-                let osc = this.ctx.createOscillator();
-                let gain = this.ctx.createGain();
-                osc.connect(gain); gain.connect(this.ctx.destination);
-                osc.type = 'sine';
-                
-                const startFreq = this.getRandomPitch(600, 2.5);
-                const endFreq = this.getRandomPitch(900, 2.5);
-                osc.frequency.setValueAtTime(startFreq, this.ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + 0.08);
-                
-                gain.gain.setValueAtTime(0.08 * this.sfxVolume, this.ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
-                osc.start(); osc.stop(this.ctx.currentTime + 0.2);
+                const now = this.ctx.currentTime;
+                [0, 0.09].forEach((delay, i) => {
+                    let osc = this.ctx.createOscillator();
+                    let osc2 = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'sine'; osc2.type = 'sine';
+                    osc2.detune.setValueAtTime(1200, now);
+                    const startFreq = this.getRandomPitch(600 + i * 150, 2.5);
+                    const endFreq = this.getRandomPitch(900 + i * 150, 2.5);
+                    const t = now + delay;
+                    [osc, osc2].forEach(o => {
+                        o.frequency.setValueAtTime(startFreq, t);
+                        o.frequency.exponentialRampToValueAtTime(endFreq, t + 0.08);
+                    });
+                    gain.gain.setValueAtTime((i === 0 ? 0.07 : 0.05) * this.sfxVolume, t);
+                    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.18);
+                    osc.connect(gain); osc2.connect(gain); gain.connect(this.sfxBus);
+                    osc.start(t); osc.stop(t + 0.18);
+                    osc2.start(t); osc2.stop(t + 0.18);
+                });
             }
             playBossWarning() {
                 this.init(); if (!this.ctx || !this.enabled) return;
-                let now = this.ctx.currentTime;
+                const now = this.ctx.currentTime;
                 const shiftRatio = this.getRandomPitch(1.0, 1.5);
+                const shaper = this.ctx.createWaveShaper();
+                shaper.curve = this._distCurve(24);
+                shaper.connect(this.sfxBus);
                 for (let i = 0; i < 3; i++) {
                     let osc = this.ctx.createOscillator();
+                    let sub = this.ctx.createOscillator();
                     let gain = this.ctx.createGain();
-                    osc.connect(gain); gain.connect(this.ctx.destination);
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(140 * shiftRatio, now + i * 0.3);
-                    osc.frequency.linearRampToValueAtTime(60 * shiftRatio, now + i * 0.3 + 0.25);
-                    gain.gain.setValueAtTime(0.12 * this.sfxVolume, now + i * 0.3);
-                    gain.gain.linearRampToValueAtTime(0.001, now + i * 0.3 + 0.25);
-                    osc.start(now + i * 0.3);
-                    osc.stop(now + i * 0.3 + 0.25);
+                    let subGain = this.ctx.createGain();
+                    const t = now + i * 0.3;
+                    osc.type = 'sawtooth'; sub.type = 'sine';
+                    osc.frequency.setValueAtTime(140 * shiftRatio, t);
+                    osc.frequency.linearRampToValueAtTime(60 * shiftRatio, t + 0.25);
+                    sub.frequency.setValueAtTime(70 * shiftRatio, t);
+                    sub.frequency.linearRampToValueAtTime(35 * shiftRatio, t + 0.25);
+                    gain.gain.setValueAtTime(0.1 * this.sfxVolume, t);
+                    gain.gain.linearRampToValueAtTime(0.001, t + 0.25);
+                    subGain.gain.setValueAtTime(0.08 * this.sfxVolume, t);
+                    subGain.gain.linearRampToValueAtTime(0.001, t + 0.25);
+                    osc.connect(gain); gain.connect(shaper);
+                    sub.connect(subGain); subGain.connect(this.sfxBus);
+                    this._sendReverb(gain, 0.12);
+                    osc.start(t); osc.stop(t + 0.25);
+                    sub.start(t); sub.stop(t + 0.25);
                 }
             }
             playShield() {
                 this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
                 let osc = this.ctx.createOscillator();
+                let osc2 = this.ctx.createOscillator();
                 let gain = this.ctx.createGain();
-                osc.connect(gain); gain.connect(this.ctx.destination);
-                osc.type = 'sine';
-                
+                osc.type = 'sine'; osc2.type = 'triangle';
+                osc2.detune.setValueAtTime(10, now);
                 const startFreq = this.getRandomPitch(150, 2.0);
                 const endFreq = this.getRandomPitch(800, 2.0);
-                osc.frequency.setValueAtTime(startFreq, this.ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + 0.3);
-                
-                gain.gain.setValueAtTime(0.12 * this.sfxVolume, this.ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
-                osc.start(); osc.stop(this.ctx.currentTime + 0.3);
+                [osc, osc2].forEach(o => {
+                    o.frequency.setValueAtTime(startFreq, now);
+                    o.frequency.exponentialRampToValueAtTime(endFreq, now + 0.3);
+                });
+                gain.gain.setValueAtTime(0.09 * this.sfxVolume, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.connect(gain); osc2.connect(gain); gain.connect(this.sfxBus);
+                this._sendReverb(gain, 0.18);
+                osc.start(now); osc.stop(now + 0.3);
+                osc2.start(now); osc2.stop(now + 0.3);
+
+                this._noiseBurst(now, { duration: 0.32, filterType: 'bandpass', freq: startFreq, Q: 6, gainStart: 0.03 * this.sfxVolume, gainEnd: 0.001 });
             }
             playGameOver() {
                 this.init(); if (!this.ctx || !this.enabled) return;
-                let now = this.ctx.currentTime;
+                const now = this.ctx.currentTime;
                 const shiftRatio = this.getRandomPitch(1.0, 1.5);
                 const notes = [180, 140, 110, 80];
+                const shaper = this.ctx.createWaveShaper();
+                shaper.curve = this._distCurve(14);
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.connect(shaper);
+                shaper.connect(this.sfxBus);
+                this._sendReverb(shaper, 0.3);
                 notes.forEach((freq, idx) => {
                     let osc = this.ctx.createOscillator();
+                    let osc2 = this.ctx.createOscillator();
                     let gain = this.ctx.createGain();
-                    osc.connect(gain); gain.connect(this.ctx.destination);
-                    osc.type = 'sawtooth';
-                    
+                    osc.type = 'sawtooth'; osc2.type = 'sawtooth';
+                    osc2.detune.setValueAtTime(9, now);
                     const finalF = freq * shiftRatio;
-                    osc.frequency.setValueAtTime(finalF, now + idx * 0.2);
-                    osc.frequency.linearRampToValueAtTime((finalF - 30), now + idx * 0.2 + 0.18);
-                    gain.gain.setValueAtTime(0.1 * this.sfxVolume, now + idx * 0.2);
-                    gain.gain.linearRampToValueAtTime(0.001, now + idx * 0.2 + 0.18);
-                    osc.start(now + idx * 0.2);
-                    osc.stop(now + idx * 0.2 + 0.18);
+                    const t = now + idx * 0.2;
+                    [osc, osc2].forEach(o => {
+                        o.frequency.setValueAtTime(finalF, t);
+                        o.frequency.linearRampToValueAtTime(finalF - 30, t + 0.18);
+                    });
+                    filter.frequency.setValueAtTime(2500 - idx * 500, t);
+                    gain.gain.setValueAtTime(0.08 * this.sfxVolume, t);
+                    gain.gain.linearRampToValueAtTime(0.001, t + 0.18);
+                    osc.connect(gain); osc2.connect(gain); gain.connect(filter);
+                    osc.start(t); osc.stop(t + 0.2);
+                    osc2.start(t); osc2.stop(t + 0.2);
+                });
+            }
+            /* NEW: dedicated triumphant fanfare - sub impact + sparkle + major arpeggio */
+            playLevelUp() {
+                this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
+                let sub = this.ctx.createOscillator();
+                let subGain = this.ctx.createGain();
+                sub.type = 'sine';
+                sub.frequency.setValueAtTime(90, now);
+                sub.frequency.exponentialRampToValueAtTime(40, now + 0.25);
+                subGain.gain.setValueAtTime(0.14 * this.sfxVolume, now);
+                subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                sub.connect(subGain); subGain.connect(this.sfxBus);
+                sub.start(now); sub.stop(now + 0.32);
+
+                const arp = [523.25, 659.25, 783.99, 1046.50];
+                arp.forEach((f, i) => {
+                    let osc = this.ctx.createOscillator();
+                    let osc2 = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'triangle'; osc2.type = 'sine';
+                    osc2.detune.setValueAtTime(1200, now);
+                    const t = now + i * 0.08;
+                    [osc, osc2].forEach(o => o.frequency.setValueAtTime(f, t));
+                    gain.gain.setValueAtTime(0.07 * this.sfxVolume, t);
+                    gain.gain.exponentialRampToValueAtTime(0.005, t + 0.35);
+                    osc.connect(gain); osc2.connect(gain); gain.connect(this.sfxBus);
+                    this._sendReverb(gain, 0.25);
+                    osc.start(t); osc.stop(t + 0.35);
+                    osc2.start(t); osc2.stop(t + 0.35);
+                });
+
+                this._noiseBurst(now + 0.06, { duration: 0.3, filterType: 'highpass', freq: 5000, gainStart: 0.05 * this.sfxVolume, gainEnd: 0.001 });
+            }
+            /* NEW: bell-like triad with an inharmonic partial + long reverb tail - fixes the previously silent achievement popup */
+            playAchievementUnlock() {
+                this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
+                const fundamentals = [659.25, 830.61, 987.77];
+                fundamentals.forEach((f) => {
+                    let osc = this.ctx.createOscillator();
+                    let partial = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    let partialGain = this.ctx.createGain();
+                    osc.type = 'sine'; partial.type = 'sine';
+                    partial.frequency.setValueAtTime(f * 2.76, now);
+                    osc.frequency.setValueAtTime(f, now);
+                    partialGain.gain.setValueAtTime(0.02 * this.sfxVolume, now);
+                    partialGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+                    gain.gain.setValueAtTime(0.05 * this.sfxVolume, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+                    osc.connect(gain); gain.connect(this.sfxBus);
+                    partial.connect(partialGain); partialGain.connect(this.sfxBus);
+                    this._sendReverb(gain, 0.4);
+                    osc.start(now); osc.stop(now + 1.1);
+                    partial.start(now); partial.stop(now + 0.5);
+                });
+                this._noiseBurst(now, { duration: 0.25, filterType: 'highpass', freq: 6000, gainStart: 0.04 * this.sfxVolume, gainEnd: 0.001 });
+            }
+            /* NEW: soft two-tone chime for friend-request toasts */
+            playNotification() {
+                this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
+                [880, 1108.73].forEach((f, i) => {
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    const t = now + i * 0.1;
+                    osc.frequency.setValueAtTime(f, t);
+                    gain.gain.setValueAtTime(0.06 * this.sfxVolume, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+                    osc.connect(gain); gain.connect(this.sfxBus);
+                    this._sendReverb(gain, 0.15);
+                    osc.start(t); osc.stop(t + 0.25);
+                });
+            }
+            /* NEW: bright confirm chime for shop purchases */
+            playPurchase() {
+                this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
+                let osc = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.12);
+                gain.gain.setValueAtTime(0.07 * this.sfxVolume, now);
+                gain.gain.exponentialRampToValueAtTime(0.005, now + 0.2);
+                osc.connect(gain); gain.connect(this.sfxBus);
+                osc.start(now); osc.stop(now + 0.2);
+                this._noiseBurst(now, { duration: 0.1, filterType: 'highpass', freq: 4000, gainStart: 0.03 * this.sfxVolume, gainEnd: 0.001 });
+            }
+            /* NEW: mechanical click + thump for equipping cosmetics */
+            playEquip() {
+                this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
+                this._noiseBurst(now, { duration: 0.04, filterType: 'bandpass', freq: 1800, Q: 5, gainStart: 0.07 * this.sfxVolume, gainEnd: 0.001 });
+                let osc = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(180, now + 0.02);
+                osc.frequency.exponentialRampToValueAtTime(60, now + 0.1);
+                gain.gain.setValueAtTime(0.09 * this.sfxVolume, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                osc.connect(gain); gain.connect(this.sfxBus);
+                osc.start(now + 0.02); osc.stop(now + 0.13);
+            }
+            /* NEW: bright ascending two-note chime for daily/locked-item claims */
+            playClaim() {
+                this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
+                [440, 880].forEach((f, i) => {
+                    let osc = this.ctx.createOscillator();
+                    let osc2 = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'triangle'; osc2.type = 'sine';
+                    osc2.detune.setValueAtTime(1200, now);
+                    const t = now + i * 0.09;
+                    [osc, osc2].forEach(o => o.frequency.setValueAtTime(f, t));
+                    gain.gain.setValueAtTime(0.06 * this.sfxVolume, t);
+                    gain.gain.exponentialRampToValueAtTime(0.003, t + 0.2);
+                    osc.connect(gain); osc2.connect(gain); gain.connect(this.sfxBus);
+                    osc.start(t); osc.stop(t + 0.2);
+                    osc2.start(t); osc2.stop(t + 0.2);
+                });
+            }
+            /* NEW: short ascending blip for opening menus / forward navigation */
+            playUIConfirm() {
+                this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
+                let osc = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(420, now);
+                osc.frequency.exponentialRampToValueAtTime(720, now + 0.07);
+                gain.gain.setValueAtTime(0.06 * this.sfxVolume, now);
+                gain.gain.exponentialRampToValueAtTime(0.005, now + 0.1);
+                osc.connect(gain); gain.connect(this.sfxBus);
+                osc.start(now); osc.stop(now + 0.1);
+            }
+            /* NEW: mirrored descending blip for closing menus / back navigation */
+            playUIBack() {
+                this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
+                let osc = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(620, now);
+                osc.frequency.exponentialRampToValueAtTime(360, now + 0.08);
+                gain.gain.setValueAtTime(0.05 * this.sfxVolume, now);
+                gain.gain.exponentialRampToValueAtTime(0.005, now + 0.11);
+                osc.connect(gain); gain.connect(this.sfxBus);
+                osc.start(now); osc.stop(now + 0.11);
+            }
+            /* NEW: tiny filtered tick (2 variants) for tab switches / minor taps */
+            playUIClick() {
+                this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
+                const v = this._variant('uiclick', 2);
+                this._noiseBurst(now, { duration: 0.03, filterType: 'highpass', freq: v === 0 ? 3500 : 5000, gainStart: 0.05 * this.sfxVolume, gainEnd: 0.001 });
+            }
+            /* NEW: dissonant double-buzz for invalid actions / failed logins (replaces misuse of playHurt for UI) */
+            playUIError() {
+                this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
+                [0, 0.1].forEach(delay => {
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    const t = now + delay;
+                    osc.frequency.setValueAtTime(180, t);
+                    osc.frequency.setValueAtTime(150, t + 0.06);
+                    gain.gain.setValueAtTime(0.07 * this.sfxVolume, t);
+                    gain.gain.exponentialRampToValueAtTime(0.005, t + 0.09);
+                    osc.connect(gain); gain.connect(this.sfxBus);
+                    osc.start(t); osc.stop(t + 0.09);
+                });
+            }
+            /* NEW: clean major-third rise for login success / tutorial-skip / section-complete */
+            playSuccess() {
+                this.init(); if (!this.ctx || !this.enabled) return;
+                const now = this.ctx.currentTime;
+                [523.25, 659.25].forEach((f, i) => {
+                    let osc = this.ctx.createOscillator();
+                    let osc2 = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.type = 'sine'; osc2.type = 'sine';
+                    osc2.detune.setValueAtTime(1200, now);
+                    const t = now + i * 0.1;
+                    [osc, osc2].forEach(o => o.frequency.setValueAtTime(f, t));
+                    gain.gain.setValueAtTime(0.06 * this.sfxVolume, t);
+                    gain.gain.exponentialRampToValueAtTime(0.004, t + 0.22);
+                    osc.connect(gain); osc2.connect(gain); gain.connect(this.sfxBus);
+                    osc.start(t); osc.stop(t + 0.22);
+                    osc2.start(t); osc2.stop(t + 0.22);
                 });
             }
         }
         const sfx = new SoundEngine();
+        window.__atemiusSfx = sfx;
 
         // NxS Studio Intro
         (function() {
@@ -3196,6 +3834,7 @@
             const killDisplay = document.getElementById('killDisplay');
             const startScreen = document.getElementById('startScreen');
             const upgradeScreen = document.getElementById('upgradeScreen');
+            const upgradeContentWrap = document.getElementById('upgradeContentWrap');
             const upgradeOptions = document.getElementById('upgradeOptions');
             const gameOverScreen = document.getElementById('gameOverScreen');
             const finalTime = document.getElementById('finalTime');
@@ -3264,6 +3903,245 @@
             const settingsTabAudioLang = document.getElementById('settingsTabAudioLang');
             const settingsTabAdminLogin = document.getElementById('settingsTabAdminLogin');
             const settingsTabAdminPanel = document.getElementById('settingsTabAdminPanel');
+            const tabControlsBtn = document.getElementById('tabControlsBtn');
+            const settingsTabControls = document.getElementById('settingsTabControls');
+
+            // ── Controls Config ──────────────────────────────────────────────
+            const DEFAULT_CONTROLS = {
+                moveUp:    ' w',
+                moveDown:  ' s',
+                moveLeft:  ' a',
+                moveRight: ' d',
+                shield:    ' x',
+                startGame: ' ',
+                pause:     'escape'
+            };
+            // strip leading space marker used to distinguish from empty string
+            function rawKey(k) { return k.startsWith(' ') ? k.slice(1) : k; }
+            function storeKey(k) { return k === ' ' ? ' ' : ' ' + k; }
+
+            let controlsConfig = Object.assign({}, DEFAULT_CONTROLS);
+
+            function loadControlsConfig() {
+                try {
+                    const saved = localStorage.getItem('atemius_controls');
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        controlsConfig = Object.assign({}, DEFAULT_CONTROLS, parsed);
+                    }
+                } catch(e) {}
+            }
+            function saveControlsConfig() {
+                try { localStorage.setItem('atemius_controls', JSON.stringify(controlsConfig)); } catch(e) {}
+            }
+            loadControlsConfig();
+
+            function keyLabel(stored) {
+                const k = rawKey(stored);
+                if (k === ' ') return 'SPACE';
+                if (k === 'escape') return 'ESCAPE';
+                if (k === 'arrowup') return '↑';
+                if (k === 'arrowdown') return '↓';
+                if (k === 'arrowleft') return '←';
+                if (k === 'arrowright') return '→';
+                return k.toUpperCase();
+            }
+
+            function refreshKeyLabels() {
+                const map = {
+                    moveUp: 'kbMoveUp', moveDown: 'kbMoveDown',
+                    moveLeft: 'kbMoveLeft', moveRight: 'kbMoveRight',
+                    shield: 'kbShield', startGame: 'kbStartGame', pause: 'kbPause'
+                };
+                for (const [action, elId] of Object.entries(map)) {
+                    const el = document.getElementById(elId);
+                    if (el) el.textContent = keyLabel(controlsConfig[action]);
+                }
+                // Update shield PC-box label
+                const pcKey = document.getElementById('pcShieldKey');
+                if (pcKey) pcKey.textContent = `[${keyLabel(controlsConfig.shield)}] SHIELD`;
+            }
+
+            // Mobile shield button position/size config
+            const DEFAULT_SHIELD_BTN = { size: 68, position: 'bottom-left', offsetB: 24, offsetS: 24 };
+            let shieldBtnConfig = Object.assign({}, DEFAULT_SHIELD_BTN);
+
+            function loadShieldBtnConfig() {
+                try {
+                    const saved = localStorage.getItem('atemius_shieldbtn');
+                    if (saved) shieldBtnConfig = Object.assign({}, DEFAULT_SHIELD_BTN, JSON.parse(saved));
+                } catch(e) {}
+            }
+            function saveShieldBtnConfig() {
+                try { localStorage.setItem('atemius_shieldbtn', JSON.stringify(shieldBtnConfig)); } catch(e) {}
+            }
+            loadShieldBtnConfig();
+
+            // Apply persisted key labels after DOM is ready (deferred)
+            setTimeout(() => { refreshKeyLabels(); applyShieldBtnStyle(); }, 0);
+
+            function applyShieldBtnStyle() {
+                const container = document.getElementById('mobileShieldContainer');
+                const btn = document.getElementById('shieldButton');
+                if (!container || !btn) return;
+                const s = shieldBtnConfig;
+                btn.style.width  = s.size + 'px';
+                btn.style.height = s.size + 'px';
+                // Reset all position
+                container.style.bottom = s.offsetB + 'px';
+                container.style.top    = '';
+                container.style.left   = '';
+                container.style.right  = '';
+                container.style.transform = '';
+                if (s.position === 'bottom-left') {
+                    container.style.left = s.offsetS + 'px';
+                } else if (s.position === 'bottom-right') {
+                    container.style.right = s.offsetS + 'px';
+                } else if (s.position === 'bottom-center') {
+                    container.style.left = '50%';
+                    container.style.transform = 'translateX(-50%)';
+                }
+            }
+            applyShieldBtnStyle();
+
+            function initControlsTabUI() {
+                const isMob = deviceHasTouch;
+                const pcSec = document.getElementById('ctrlPcSection');
+                const mobSec = document.getElementById('ctrlMobileSection');
+                if (pcSec)  pcSec.style.display  = isMob ? 'none' : 'block';
+                if (mobSec) mobSec.style.display  = isMob ? 'block' : 'none';
+
+                refreshKeyLabels();
+
+                // Populate mobile sliders
+                const sizeSlider = document.getElementById('shieldSizeSlider');
+                const sizeVal    = document.getElementById('shieldSizeVal');
+                const offBSlider = document.getElementById('shieldOffsetB');
+                const offBVal    = document.getElementById('shieldOffsetBVal');
+                const offSSlider = document.getElementById('shieldOffsetS');
+                const offSVal    = document.getElementById('shieldOffsetSVal');
+
+                if (sizeSlider) {
+                    sizeSlider.value = shieldBtnConfig.size;
+                    sizeSlider.style.setProperty('--val', Math.round((shieldBtnConfig.size - 50) / 70 * 100) + '%');
+                    if (sizeVal) sizeVal.textContent = shieldBtnConfig.size + 'px';
+                    sizeSlider.oninput = function() {
+                        shieldBtnConfig.size = parseInt(this.value);
+                        this.style.setProperty('--val', Math.round((this.value - 50) / 70 * 100) + '%');
+                        if (sizeVal) sizeVal.textContent = this.value + 'px';
+                        applyShieldBtnStyle();
+                    };
+                }
+                if (offBSlider) {
+                    offBSlider.value = shieldBtnConfig.offsetB;
+                    offBSlider.style.setProperty('--val', Math.round((shieldBtnConfig.offsetB - 8) / 72 * 100) + '%');
+                    if (offBVal) offBVal.textContent = shieldBtnConfig.offsetB + 'px';
+                    offBSlider.oninput = function() {
+                        shieldBtnConfig.offsetB = parseInt(this.value);
+                        this.style.setProperty('--val', Math.round((this.value - 8) / 72 * 100) + '%');
+                        if (offBVal) offBVal.textContent = this.value + 'px';
+                        applyShieldBtnStyle();
+                    };
+                }
+                if (offSSlider) {
+                    offSSlider.value = shieldBtnConfig.offsetS;
+                    offSSlider.style.setProperty('--val', Math.round((shieldBtnConfig.offsetS - 8) / 72 * 100) + '%');
+                    if (offSVal) offSVal.textContent = shieldBtnConfig.offsetS + 'px';
+                    offSSlider.oninput = function() {
+                        shieldBtnConfig.offsetS = parseInt(this.value);
+                        this.style.setProperty('--val', Math.round((this.value - 8) / 72 * 100) + '%');
+                        if (offSVal) offSVal.textContent = this.value + 'px';
+                        applyShieldBtnStyle();
+                    };
+                }
+
+                // Position preset buttons
+                document.querySelectorAll('.shield-pos-btn').forEach(btn => {
+                    btn.style.borderColor = btn.dataset.pos === shieldBtnConfig.position
+                        ? 'rgba(0,255,231,0.6)' : 'rgba(0,255,231,0.3)';
+                    btn.onclick = function() {
+                        shieldBtnConfig.position = this.dataset.pos;
+                        document.querySelectorAll('.shield-pos-btn').forEach(b => {
+                            b.style.borderColor = 'rgba(0,255,231,0.3)';
+                        });
+                        this.style.borderColor = 'rgba(0,255,231,0.6)';
+                        applyShieldBtnStyle();
+                    };
+                });
+
+                // Reset shield button
+                const shReset = document.getElementById('shieldBtnReset');
+                if (shReset) shReset.onclick = function() {
+                    shieldBtnConfig = Object.assign({}, DEFAULT_SHIELD_BTN);
+                    applyShieldBtnStyle();
+                    initControlsTabUI();
+                };
+
+                // Key rebinding
+                let listeningBtn = null;
+                let listeningAction = null;
+
+                function stopListening() {
+                    if (listeningBtn) {
+                        listeningBtn.classList.remove('listening');
+                        listeningBtn.textContent = keyLabel(controlsConfig[listeningAction]);
+                    }
+                    listeningBtn = null;
+                    listeningAction = null;
+                }
+
+                document.querySelectorAll('.key-bind-btn[data-action]').forEach(btn => {
+                    btn.onclick = function(e) {
+                        e.stopPropagation();
+                        if (listeningBtn === this) { stopListening(); return; }
+                        stopListening();
+                        listeningBtn = this;
+                        listeningAction = this.dataset.action;
+                        this.classList.add('listening');
+                        this.textContent = '...';
+                    };
+                });
+
+                function onRebindKey(e) {
+                    if (!listeningBtn) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const k = e.key.toLowerCase();
+                    if (k === 'escape') { stopListening(); return; }
+                    // Prevent duplicate bindings (except for arrow keys which can share)
+                    const isArrow = ['arrowup','arrowdown','arrowleft','arrowright'].includes(k);
+                    if (!isArrow) {
+                        for (const [act, stored] of Object.entries(controlsConfig)) {
+                            if (act !== listeningAction && rawKey(stored) === k) {
+                                listeningBtn.classList.remove('listening');
+                                listeningBtn.textContent = '⚠ IN USE';
+                                setTimeout(() => {
+                                    if (listeningBtn) listeningBtn.textContent = keyLabel(controlsConfig[listeningAction]);
+                                    stopListening();
+                                }, 900);
+                                listeningBtn = null; listeningAction = null;
+                                return;
+                            }
+                        }
+                    }
+                    controlsConfig[listeningAction] = storeKey(k);
+                    stopListening();
+                    refreshKeyLabels();
+                }
+
+                // Remove old listener if any, add fresh one
+                settingsTabControls._rebindHandler && window.removeEventListener('keydown', settingsTabControls._rebindHandler, true);
+                settingsTabControls._rebindHandler = onRebindKey;
+                window.addEventListener('keydown', onRebindKey, true);
+
+                // KB reset button
+                const kbReset = document.getElementById('kbResetBtn');
+                if (kbReset) kbReset.onclick = function() {
+                    controlsConfig = Object.assign({}, DEFAULT_CONTROLS);
+                    stopListening();
+                    refreshKeyLabels();
+                };
+            }
 
             // Language system — DE/EN hardcoded, others via Google Translate
 
@@ -3324,7 +4202,7 @@
             let lastBossWaveTime = 0;
             const BOSS_WAVE_INTERVAL = 8000; 
             const MAX_NORMAL_ENEMIES_DURING_BOSS = 12; 
-            const MAX_ENEMIES = 40; // v14: Max enemies on screen at once
+            const MAX_ENEMIES_MOBILE = 30; // V13.10.4: Gegner-Limit auf Mobilgeräten
 
             let lastTime = 0;
             let gameStartTime = 0;
@@ -3452,6 +4330,8 @@
 
                 document.getElementById('settingsTitle').textContent = dict.settingsTitle;
                 saveSettingsBtn.textContent = dict.saveSettingsBtn;
+                const adminResetBtnEl = document.getElementById('adminResetBtn');
+                if (adminResetBtnEl) adminResetBtnEl.textContent = dict.adminResetBtn || (currentLang === 'de' ? "ZURÜCKSETZEN" : "RESET");
                 document.getElementById('audioHeader').textContent = dict.audioHeader;
                 document.getElementById('languageHeader').textContent = dict.languageHeader;
                 document.getElementById('adminTip').textContent = dict.adminTip;
@@ -3629,10 +4509,89 @@
 
             applyTranslations();
 
+            // V13.10.5: Original-Werte für den Admin-Panel Reset-Button
+            const ORIGINAL_ADMIN_DEFAULTS = {
+                startLevel: 1, spawnInterval: 1200, invulnerable: false, instaKill: false, timeMultiplier: 1,
+                stats: { maxHp: 100, damage: 25, speed: 3.5, fireRate: 450, bulletCount: 1, bulletSpeed: 7, magnetRange: 60, pierce: 1, ricochet: 0, regenRate: 0, shieldCd: 12000, shieldImp: 0 }
+            };
+
+            // V13.10.5: Befüllt das Admin-Panel mit den aktuell aktiven Werten.
+            // Läuft eine Runde, werden die LIVE-Werte des Spielers gezeigt (inkl. bereits
+            // im Spiel gewählter Upgrades) – sonst die gespeicherten Start-Werte.
+            function populateAdminPanelInputs() {
+                document.getElementById('adminStartLvlInput').value = adminStartLevel;
+                document.getElementById('adminSpawnRateInput').value = adminSpawnInterval;
+                document.getElementById('adminInvulCheckbox').checked = adminInvulnerable;
+                document.getElementById('adminInstaKillCheckbox').checked = adminInstaKill;
+
+                const live = gameActive ? {
+                    maxHp: player.maxHp,
+                    damage: player.stats.damage,
+                    speed: player.speed,
+                    fireRate: player.stats.fireRate,
+                    bulletCount: player.stats.bulletCount,
+                    bulletSpeed: player.stats.bulletSpeed,
+                    magnetRange: player.stats.magnetRange,
+                    pierce: player.stats.pierce,
+                    ricochet: player.stats.ricochet,
+                    regenRate: player.stats.regenRate,
+                    shieldCd: player.shield.cooldown,
+                    shieldImp: player.shield.pulseDamage
+                } : defaultStartingStats;
+
+                document.getElementById('perkMaxHp').value = live.maxHp;
+                document.getElementById('perkDmg').value = live.damage;
+                document.getElementById('perkSpeed').value = live.speed;
+                document.getElementById('perkFireRate').value = live.fireRate;
+                document.getElementById('perkBulletCount').value = live.bulletCount;
+                document.getElementById('perkBulletSpeed').value = live.bulletSpeed;
+                document.getElementById('perkMagnet').value = live.magnetRange;
+                document.getElementById('perkPierce').value = live.pierce;
+                document.getElementById('perkRicochet').value = live.ricochet;
+                document.getElementById('perkRegen').value = live.regenRate;
+                document.getElementById('perkShieldCd').value = live.shieldCd;
+                document.getElementById('perkShieldImp').value = live.shieldImp;
+            }
+
+            // V13.10.5: Setzt alle Admin-Panel Werte (global + Start-Perks) auf die Originalwerte zurück
+            function resetAdminPanel() {
+                adminStartLevel = ORIGINAL_ADMIN_DEFAULTS.startLevel;
+                adminSpawnInterval = ORIGINAL_ADMIN_DEFAULTS.spawnInterval;
+                adminInvulnerable = ORIGINAL_ADMIN_DEFAULTS.invulnerable;
+                adminInstaKill = ORIGINAL_ADMIN_DEFAULTS.instaKill;
+                Object.assign(defaultStartingStats, ORIGINAL_ADMIN_DEFAULTS.stats);
+                setTimeMultiplier(ORIGINAL_ADMIN_DEFAULTS.timeMultiplier);
+
+                if (gameActive) {
+                    const oldMaxHp = player.maxHp;
+                    player.maxHp = defaultStartingStats.maxHp;
+                    player.hp = Math.min(player.maxHp, player.hp + (player.maxHp - oldMaxHp));
+                    player.speed = defaultStartingStats.speed;
+                    player.stats.damage = defaultStartingStats.damage;
+                    player.stats.fireRate = defaultStartingStats.fireRate;
+                    player.stats.bulletCount = defaultStartingStats.bulletCount;
+                    player.stats.bulletSpeed = defaultStartingStats.bulletSpeed;
+                    player.stats.magnetRange = defaultStartingStats.magnetRange;
+                    player.stats.pierce = defaultStartingStats.pierce;
+                    player.stats.ricochet = defaultStartingStats.ricochet;
+                    player.stats.regenRate = defaultStartingStats.regenRate;
+                    player.shield.cooldown = defaultStartingStats.shieldCd;
+                    player.shield.pulseDamage = defaultStartingStats.shieldImp;
+                    spawnRate = adminSpawnInterval;
+                }
+
+                populateAdminPanelInputs();
+                sfx.playUIClick();
+            }
+            document.getElementById('adminResetBtn').addEventListener('click', resetAdminPanel);
+
             function showSettingsTab(tab) {
-                tabAudioLangBtn.className = "px-3 py-1.5 rounded bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200";
-                tabAdminLoginBtn.className = "px-3 py-1.5 rounded bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200";
-                tabAdminPanelBtn.className = "px-3 py-1.5 rounded bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200";
+                const inactiveClass = "px-3 py-1.5 rounded bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200";
+                const activeClass   = "px-3 py-1.5 rounded bg-cyan-950/50 border border-cyan-500/40 text-cyan-400 font-bold";
+                tabAudioLangBtn.className = inactiveClass;
+                tabAdminLoginBtn.className = inactiveClass;
+                tabAdminPanelBtn.className = inactiveClass;
+                tabControlsBtn.className  = inactiveClass;
                 
                 const isAdminUnlocked = adminLoggedIn || !!window.adminLoggedIn;
                 if (!isAdminUnlocked) {
@@ -3644,23 +4603,33 @@
                 settingsTabAudioLang.classList.add('hidden');
                 settingsTabAdminLogin.classList.add('hidden');
                 settingsTabAdminPanel.classList.add('hidden');
+                settingsTabControls.classList.add('hidden');
 
                 if (tab === 'audio') {
-                    tabAudioLangBtn.className = "px-3 py-1.5 rounded bg-cyan-950/50 border border-cyan-500/40 text-cyan-400 font-bold";
+                    tabAudioLangBtn.className = activeClass;
                     settingsTabAudioLang.classList.remove('hidden');
+                } else if (tab === 'controls') {
+                    tabControlsBtn.className = activeClass;
+                    settingsTabControls.classList.remove('hidden');
+                    initControlsTabUI();
                 } else if (tab === 'login') {
-                    tabAdminLoginBtn.className = "px-3 py-1.5 rounded bg-cyan-950/50 border border-cyan-500/40 text-cyan-400 font-bold";
+                    tabAdminLoginBtn.className = activeClass;
                     settingsTabAdminLogin.classList.remove('hidden');
                 } else if (tab === 'panel') {
-                    tabAdminPanelBtn.className = "px-3 py-1.5 rounded bg-cyan-950/50 border border-cyan-500/40 text-cyan-400 font-bold";
+                    tabAdminPanelBtn.className = activeClass;
                     settingsTabAdminPanel.classList.remove('hidden');
+                    populateAdminPanelInputs();
                 }
+
+                const adminResetBtnEl = document.getElementById('adminResetBtn');
+                if (adminResetBtnEl) adminResetBtnEl.classList.toggle('hidden', tab !== 'panel');
             }
 
-            tabAudioLangBtn.addEventListener('click', () => showSettingsTab('audio'));
-            tabAdminLoginBtn.addEventListener('click', () => showSettingsTab('login'));
+            tabAudioLangBtn.addEventListener('click', () => { sfx.playUIClick(); showSettingsTab('audio'); });
+            tabControlsBtn.addEventListener('click', () => { sfx.playUIClick(); showSettingsTab('controls'); });
+            tabAdminLoginBtn.addEventListener('click', () => { sfx.playUIClick(); showSettingsTab('login'); });
             tabAdminPanelBtn.addEventListener('click', () => {
-                if (adminLoggedIn || window.adminLoggedIn) showSettingsTab('panel');
+                if (adminLoggedIn || window.adminLoggedIn) { sfx.playUIClick(); showSettingsTab('panel'); }
             });
 
             // Available languages: code -> display label
@@ -3721,7 +4690,7 @@
                 try { localStorage.setItem('atm_lang', lang); } catch(_) {}
                 window.__userChoseLang = true;
 
-                sfx.playUpgradeSelect();
+                sfx.playUIClick();
 
                 // Update button highlights
                 document.querySelectorAll('[id^="langBtn_"]').forEach(b => {
@@ -3786,7 +4755,7 @@
                     ['startLoginButton','goLoginButton'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
                     adminLoginFeedback.textContent = currentLang === 'de' ? "LOGIN ERFOLGREICH!" : "LOGIN SUCCESSFUL!";
                     adminLoginFeedback.className = "text-xs font-bold text-center mt-2 min-h-[1.25rem] text-green-400";
-                    sfx.playPowerup();
+                    sfx.playSuccess();
                     
                     tabAdminPanelBtn.classList.remove('hidden', 'cursor-not-allowed');
                     setTimeout(() => {
@@ -3795,7 +4764,7 @@
                 } else {
                     adminLoginFeedback.textContent = currentLang === 'de' ? "FEHLERHAFTES PASSWORT / USER!" : "INVALID USERNAME / CODE!";
                     adminLoginFeedback.className = "text-xs font-bold text-center mt-2 min-h-[1.25rem] text-red-500";
-                    sfx.playHurt();
+                    sfx.playUIError();
                 }
             });
 
@@ -3808,17 +4777,19 @@
                 if (multiplier === 1) document.getElementById('timeSpeedX1').className = "px-2.5 py-1 bg-cyan-950/60 border border-cyan-500/40 text-cyan-400 font-bold text-xs rounded";
                 if (multiplier === 2) document.getElementById('timeSpeedX2').className = "px-2.5 py-1 bg-cyan-950/60 border border-cyan-500/40 text-cyan-400 font-bold text-xs rounded";
                 if (multiplier === 3) document.getElementById('timeSpeedX3').className = "px-2.5 py-1 bg-cyan-950/60 border border-cyan-500/40 text-cyan-400 font-bold text-xs rounded";
-                sfx.playUpgradeSelect();
+                sfx.playUIClick();
             }
 
             document.getElementById('timeSpeedX1').addEventListener('click', () => setTimeMultiplier(1));
             document.getElementById('timeSpeedX2').addEventListener('click', () => setTimeMultiplier(2));
             document.getElementById('timeSpeedX3').addEventListener('click', () => setTimeMultiplier(3));
 
+            let settingsOpenedFromPause = false;
+
             function openSettings() {
                 isPaused = true;
                 settingsScreen.classList.add('active');
-                sfx.playUpgradeSelect();
+                sfx.playUIConfirm();
             }
 
             // ── Pause Menu ────────────────────────────────────────────
@@ -3828,12 +4799,14 @@
                 isPaused = true;
                 joyContainer.classList.add('hidden');
                 pauseScreen.classList.add('active');
-                sfx.playUpgradeSelect();
+                settingsIconButton.classList.add('is-x');
+                sfx.playUIConfirm();
             }
 
             function closePauseMenu() {
                 pauseScreen.classList.remove('active');
-                sfx.playUpgradeSelect();
+                settingsIconButton.classList.remove('is-x');
+                sfx.playUIBack();
                 // Only unpause if no other overlay is open
                 if (!settingsScreen.classList.contains('active')
                     && !upgradeScreen.classList.contains('active')
@@ -3848,6 +4821,7 @@
 
             document.getElementById('pauseSettingsButton').addEventListener('click', () => {
                 pauseScreen.classList.remove('active');
+                settingsOpenedFromPause = true;
                 openSettings();
                 showSettingsTab('audio');
             });
@@ -3865,7 +4839,9 @@
 
             // Also wire escape key to toggle pause
             window.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && gameActive) {
+                const kLow = e.key.toLowerCase();
+                const pauseKey = rawKey(controlsConfig.pause);
+                if (kLow === pauseKey && gameActive) {
                     if (pauseScreen.classList.contains('active')) {
                         closePauseMenu();
                     } else if (!settingsScreen.classList.contains('active')
@@ -3873,77 +4849,17 @@
                         openPauseMenu();
                     }
                 }
-            });
-
-            // v14: Global keyboard shortcuts for menu navigation
-            window.addEventListener('keydown', (e) => {
-                // Don't fire shortcuts when typing in inputs
-                if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-
-                const key = e.key;
-                const code = e.code;
-
-                // ── SPACE ──
-                if (code === 'Space') {
+                // Space / configured start key: start game from start screen
+                const startKey = rawKey(controlsConfig.startGame);
+                if ((kLow === startKey || e.key === ' ') && !gameActive && startScreen.classList.contains('active')) {
                     e.preventDefault();
-                    if (startScreen.classList.contains('active')) {
-                        // Start screen → Start Game
-                        startButton.click();
-                    } else if (gameOverScreen.classList.contains('active')) {
-                        // Game Over screen → Restart
-                        restartButton.click();
-                    } else if (pauseScreen.classList.contains('active')) {
-                        // Pause screen → Resume
-                        closePauseMenu();
-                    } else if (gameActive && !isPaused
-                               && !upgradeScreen.classList.contains('active')
-                               && !settingsScreen.classList.contains('active')) {
-                        // In-game → Pause
-                        openPauseMenu();
-                    } else if (gameActive && isPaused
-                               && !pauseScreen.classList.contains('active')
-                               && !upgradeScreen.classList.contains('active')
-                               && !settingsScreen.classList.contains('active')) {
-                        // Paused (without pause screen visible) → Unpause
-                        isPaused = false;
-                    }
-                }
-
-                // ── L → Login ──
-                if (key === 'l' || key === 'L') {
-                    if (startScreen.classList.contains('active')) {
-                        const btn = document.getElementById('startLoginButton');
-                        if (btn && btn.style.display !== 'none') btn.click();
-                    } else if (gameOverScreen.classList.contains('active')) {
-                        const btn = document.getElementById('goLoginButton');
-                        if (btn && btn.style.display !== 'none') btn.click();
-                    }
-                }
-
-                // ── P → Settings / Profile ──
-                if (key === 'p' || key === 'P') {
-                    if (startScreen.classList.contains('active')) {
-                        const btn = document.getElementById('startSettingsButton');
-                        if (btn) btn.click();
-                    } else if (pauseScreen.classList.contains('active')) {
-                        document.getElementById('pauseSettingsButton').click();
-                    }
-                }
-
-                // ── R → Restart (Game Over screen) ──
-                if ((key === 'r' || key === 'R') && gameOverScreen.classList.contains('active')) {
-                    restartButton.click();
-                }
-
-                // ── Q → Quit run (Pause screen) ──
-                if ((key === 'q' || key === 'Q') && pauseScreen.classList.contains('active')) {
-                    document.getElementById('pauseQuitButton').click();
+                    sfx.init(); sfx.setBgm('game'); startGame();
                 }
             });
             // ──────────────────────────────────────────────────────────
 
-            function closeAndSaveSettings() {
-                if (adminLoggedIn || window.adminLoggedIn) {
+            function closeAndSaveSettings(applyAdminChanges = true) {
+                if (applyAdminChanges && (adminLoggedIn || window.adminLoggedIn)) {
                     adminStartLevel = parseInt(document.getElementById('adminStartLvlInput').value) || 1;
                     adminSpawnInterval = parseInt(document.getElementById('adminSpawnRateInput').value) || 1200;
                     adminInvulnerable = document.getElementById('adminInvulCheckbox').checked;
@@ -3956,7 +4872,7 @@
                     defaultStartingStats.bulletCount = parseInt(document.getElementById('perkBulletCount').value) || 1;
                     defaultStartingStats.bulletSpeed = parseInt(document.getElementById('perkBulletSpeed').value) || 7;
                     defaultStartingStats.magnetRange = parseInt(document.getElementById('perkMagnet').value) || 60;
-                    defaultStartingStats.blockDepth = parseInt(document.getElementById('perkPierce').value) || 1;
+                    defaultStartingStats.pierce = parseInt(document.getElementById('perkPierce').value) || 1;
                     defaultStartingStats.ricochet = parseInt(document.getElementById('perkRicochet').value) || 0;
                     defaultStartingStats.regenRate = parseInt(document.getElementById('perkRegen').value) || 0;
                     defaultStartingStats.shieldCd = parseInt(document.getElementById('perkShieldCd').value) || 12000;
@@ -3986,10 +4902,20 @@
                     }
                 }
 
+                // Save controls and shield button config
+                saveControlsConfig();
+                saveShieldBtnConfig();
+                refreshKeyLabels();
+
                 settingsScreen.classList.remove('active');
-                sfx.playUpgradeSelect();
-                
-                if (!upgradeScreen.classList.contains('active') && !tutorialScreen.classList.contains('active')) {
+                sfx.playUIBack();
+
+                if (settingsOpenedFromPause) {
+                    settingsOpenedFromPause = false;
+                    if (!upgradeScreen.classList.contains('active') && !tutorialScreen.classList.contains('active')) {
+                        pauseScreen.classList.add('active');
+                    }
+                } else if (!upgradeScreen.classList.contains('active') && !tutorialScreen.classList.contains('active')) {
                     // If game is active and we came from the pause menu flow, stay paused
                     isPaused = false;
                 }
@@ -4029,9 +4955,12 @@
                 }
             };
 
-            closeSettingsButton.addEventListener('click', closeAndSaveSettings);
-            saveSettingsBtn.addEventListener('click', closeAndSaveSettings);
-            startSettingsButton.addEventListener('click', openSettings);
+            closeSettingsButton.addEventListener('click', () => closeAndSaveSettings(false));
+            saveSettingsBtn.addEventListener('click', () => closeAndSaveSettings(true));
+            startSettingsButton.addEventListener('click', () => {
+                settingsOpenedFromPause = false;
+                openSettings();
+            });
 
             function showShieldButton() {
                 if (deviceHasTouch) {
@@ -4053,15 +4982,22 @@
                 mobileShieldContainer.classList.add('hidden'); 
                 
                 const key = e.key.toLowerCase();
-                keys[key] = true; 
-                if (key === 'x') {
+                keys[key] = true;
+
+                const shieldKey = rawKey(controlsConfig.shield);
+                if (key === shieldKey) {
                     activatePlayerShield();
                 }
                 
                 // Track keypresses for controls calibration in V12.9.1 tutorial
                 if (inTutorial && tutStep === 1) {
-                    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
-                        tutPlayerMovedAmount += 12; // simulated ticks of successful calibration
+                    const moveKeys = [
+                        rawKey(controlsConfig.moveUp), rawKey(controlsConfig.moveDown),
+                        rawKey(controlsConfig.moveLeft), rawKey(controlsConfig.moveRight),
+                        'arrowup', 'arrowdown', 'arrowleft', 'arrowright'
+                    ];
+                    if (moveKeys.includes(key)) {
+                        tutPlayerMovedAmount += 12;
                     }
                 }
             });
@@ -4142,7 +5078,7 @@
                     }
                     
                     if (player.shield.pulseDamage > 0) {
-                        const pulseRange = 160;
+                        const pulseRange = player.stats.magnetRange + 100; // V13.10.3: wächst zusammen mit dem Magnetfeld
                         enemies.forEach(e => {
                             const d = Math.hypot(e.x - player.x, e.y - player.y);
                             if (d < pulseRange) {
@@ -4320,15 +5256,15 @@
                     return;
                 }
                 if (tutStep === 1 && !tutCompletedActions.moved) {
-                    sfx.playHurt();
+                    sfx.playUIError();
                     return; // Lock progression until they actually moved
                 }
                 if (tutStep === 1 && !tutCompletedActions.shielded) {
-                    sfx.playHurt();
+                    sfx.playUIError();
                     return; // Lock progression until they activated shield
                 }
 
-                sfx.playUpgradeSelect();
+                sfx.playUIConfirm();
                 tutStep++;
                 
                 if (tutStep > 13) {
@@ -4342,7 +5278,7 @@
             // V12.10.9: Go back one tutorial step
             function prevTutorialStep() {
                 if (tutStep <= 0) return;
-                sfx.playUpgradeSelect();
+                sfx.playUIBack();
                 tutStep--;
                 // Reset control calibration flags if going back to step 1
                 if (tutStep === 1) {
@@ -4366,7 +5302,7 @@
             }
 
             function skipTutorial() {
-                sfx.playPowerup();
+                sfx.playSuccess();
                 finishTutorial();
             }
 
@@ -4511,7 +5447,7 @@
                         <p class="text-[9px] text-amber-400/70 font-mono mt-1">${currentLang === 'de' ? '[Hier klicken zum Ausrüsten]' : '[Click here to Equip]'}</p>
                     `;
                     cardBtn.addEventListener('click', () => {
-                        sfx.playPowerup();
+                        sfx.playEquip();
                         player.stats.bulletCount = (player.stats.bulletCount || 1) + 1;
                         tutStep = 13;
                         tutCombatEnemiesKilled = 0;
@@ -4782,8 +5718,6 @@
             // v13.2.0: centralised game-over trigger — saves highscore to cloud
             function triggerGameOver() {
                 gameActive = false;
-                // v14: Clear all entities on death
-                enemies = []; bullets = []; enemyProjectiles = []; particles = []; texts = []; acidTrails = []; laserBeams = []; laserWarnBeams = [];
                 sfx.playGameOver();
                 sfx.playExplosion();
                 sfx.setBgm('menu');
@@ -4820,14 +5754,22 @@
                 { id: 'shield_boost', name: 'SHIELD IMPULSE', tag: 'SHIELD', desc: 'Activation inflicts +150 Damage to near enemies', color: 'from-fuchsia-500 to-pink-600', effect: () => { player.shield.pulseDamage = (player.shield.pulseDamage || 0) + 150; } }
             ];
 
+            function popHud(el) {
+                if (!el) return;
+                el.classList.remove('hud-pop');
+                void el.offsetWidth;
+                el.classList.add('hud-pop');
+            }
+
             function checkLevelUp() {
                 if (xp >= xpNeeded) {
-                    sfx.playPowerup();
+                    sfx.playLevelUp();
                     xp -= xpNeeded;
                     level++;
                     
                     xpNeeded = Math.round(xpNeeded * 1.22);
                     levelDisplay.textContent = level;
+                    popHud(levelDisplay);
                     
                     player.hp = player.maxHp;
                     spawnFloatText(player.x, player.y - 30, getDict().systemRepaired, '#10b981');
@@ -4847,6 +5789,14 @@
             function showUpgradeScreen() {
                 isPaused = true;
                 joyContainer.classList.add('hidden');
+
+                // V13.10: Inhalt (Stats/History/Optionen) zunächst verborgen halten —
+                // der Hintergrund von #upgradeScreen erscheint sofort, die Auswahl erst
+                // nachdem die Level-Up-Animation durchgelaufen ist.
+                if (upgradeContentWrap) {
+                    upgradeContentWrap.classList.remove('show');
+                    clearTimeout(upgradeContentWrap._revealTimer);
+                }
                 
                 statMaxHp.textContent = player.maxHp + " HP";
                 statDmg.textContent = adminInstaKill ? "INSTA-KILL" : player.stats.damage;
@@ -4917,6 +5867,14 @@
                 });
 
                 upgradeScreen.classList.add('active');
+
+                // V13.10: Upgrades erst einfaden, wenn die Level-Up-Animation
+                // (#levelUpOverlay, ~1.7s) so gut wie ausgelaufen ist.
+                if (upgradeContentWrap) {
+                    upgradeContentWrap._revealTimer = setTimeout(() => {
+                        upgradeContentWrap.classList.add('show');
+                    }, 1300);
+                }
 
                 // Mobile System Status Overlay
                 (function() {
@@ -5049,7 +6007,9 @@
 
 
             function spawnSingleEnemy() {
-                if (enemies.length >= MAX_ENEMIES) return; // v14: enemy cap
+                // V13.10.4: Gegner-Limit auf Mobilgeräten zur Performance-Optimierung
+                if (isMobile && enemies.length >= MAX_ENEMIES_MOBILE) return;
+
                 const angle = Math.random() * Math.PI * 2;
                 const spawnDist = Math.max(300, Math.max(canvas.width, canvas.height) * 0.6);
                 const ex = player.x + Math.cos(angle) * spawnDist;
@@ -5198,7 +6158,7 @@
                     }
                 } else {
                     if(now - lastSpawnTime > spawnRate) {
-                        if (enemies.length < MAX_ENEMIES) spawnSingleEnemy(); // v14: respect cap
+                        spawnSingleEnemy();
                         lastSpawnTime = now;
                     }
                 }
@@ -5311,6 +6271,13 @@
                 }
             }
 
+            // V13.10.4: Gegner bewegen sich direkt zum Spieler (kein Wand-Wrap-Around).
+            function vecToPlayer(e) {
+                const dx = player.x - e.x;
+                const dy = player.y - e.y;
+                return { dx, dy, dist: Math.hypot(dx, dy), angle: Math.atan2(dy, dx) };
+            }
+
             function update(now, dt) {
                 if (!gameActive || isPaused) return;
 
@@ -5340,7 +6307,9 @@
 
                         const keyXDom = document.getElementById('keyShield');
                         if (keyXDom) {
-                            if (keys['x']) {
+                            const sk = rawKey(controlsConfig.shield);
+                            keyXDom.textContent = '[' + keyLabel(controlsConfig.shield) + '] SHIELD';
+                            if (keys[sk]) {
                                 keyXDom.className = "px-2 py-1 rounded border border-amber-500 bg-amber-950/40 text-amber-300 shadow-[0_0_8px_rgba(255,214,10,0.4)] ml-3";
                             } else {
                                 keyXDom.className = "px-2 py-1 rounded border border-slate-700 bg-slate-900 text-slate-500 ml-3";
@@ -5411,10 +6380,10 @@
                 let dx = 0;
                 let dy = 0;
 
-                if (keys['w'] || keys['arrowup']) dy -= 1;
-                if (keys['s'] || keys['arrowdown']) dy += 1; 
-                if (keys['a'] || keys['arrowleft']) dx -= 1;
-                if (keys['d'] || keys['arrowright']) dx += 1;
+                if (keys[rawKey(controlsConfig.moveUp)]    || keys['arrowup'])    dy -= 1;
+                if (keys[rawKey(controlsConfig.moveDown)]  || keys['arrowdown'])  dy += 1;
+                if (keys[rawKey(controlsConfig.moveLeft)]  || keys['arrowleft'])  dx -= 1;
+                if (keys[rawKey(controlsConfig.moveRight)] || keys['arrowright']) dx += 1;
 
                 if (touchStartPos && touchCurPos) {
                     dx = touchCurPos.x - touchStartPos.x;
@@ -5650,11 +6619,11 @@
                             e.x += Math.cos(ang) * e.speed * dt;
                             e.y += Math.sin(ang) * e.speed * dt;
                         }
-                        // V13.3.0: Wrap-around für Tutorial-Gegner
-                        if (e.x < -e.radius) e.x = canvas.width + e.radius;
-                        else if (e.x > canvas.width + e.radius) e.x = -e.radius;
-                        if (e.y < -e.radius) e.y = canvas.height + e.radius;
-                        else if (e.y > canvas.height + e.radius) e.y = -e.radius;
+                        // V13.10.4: Gegner bleiben im Spielfeld (kein Warp durch Wände)
+                        if (e.x < e.radius) { e.x = e.radius; }
+                        else if (e.x > canvas.width - e.radius) { e.x = canvas.width - e.radius; }
+                        if (e.y < e.radius) { e.y = e.radius; }
+                        else if (e.y > canvas.height - e.radius) { e.y = canvas.height - e.radius; }
 
                         // Contact damage to player
                         const distToPlayer = Math.hypot(player.x - e.x, player.y - e.y);
@@ -5690,7 +6659,7 @@
                                 if (killEl) killEl.textContent = `${tutCombatEnemiesKilled} / 2 ${killLabel}`;
                                 if (tutCombatEnemiesKilled >= 2) {
                                     setTimeout(() => {
-                                        sfx.playPowerup();
+                                        sfx.playSuccess();
                                         // V12.10.10: Show finish button — player decides when to start the real game
                                         tutStep10Done = true;
                                         const killEl2 = document.getElementById('tutCombatKillCount');
@@ -5977,10 +6946,10 @@
                             if (now - e.lastDashTime > 1000) {
                                 e.isDashing = true;
                                 e.dashEndTime = now + 400; 
-                                const targetAngle = Math.atan2(player.y - e.y, player.x - e.x);
+                                const v = vecToPlayer(e);
                                 const dashForce = 7.5; 
-                                e.dashVx = Math.cos(targetAngle) * dashForce;
-                                e.dashVy = Math.sin(targetAngle) * dashForce;
+                                e.dashVx = Math.cos(v.angle) * dashForce;
+                                e.dashVy = Math.sin(v.angle) * dashForce;
 
                                 for(let g=0; g<8; g++) {
                                     particles.push({
@@ -5997,23 +6966,23 @@
                     }
 
                     if (e.type !== 'dasher' && !(e.type === 'lancer' && e.lancerCharging)) {
-                        const angle = Math.atan2(player.y - e.y, player.x - e.x);
-                        e.x += Math.cos(angle) * e.speed * dt;
-                        e.y += Math.sin(angle) * e.speed * dt;
+                        const v = vecToPlayer(e);
+                        e.x += Math.cos(v.angle) * e.speed * dt;
+                        e.y += Math.sin(v.angle) * e.speed * dt;
                     }
 
-                    // V13.3.0: Wrap-around für Hauptspiel-Gegner
+                    // V13.10.4: Gegner bleiben im Spielfeld (kein Warp durch Wände)
                     if (e.type !== 'boss') {
-                        if (e.x < -e.radius) e.x = canvas.width + e.radius;
-                        else if (e.x > canvas.width + e.radius) e.x = -e.radius;
-                        if (e.y < -e.radius) e.y = canvas.height + e.radius;
-                        else if (e.y > canvas.height + e.radius) e.y = -e.radius;
+                        if (e.x < e.radius) { e.x = e.radius; }
+                        else if (e.x > canvas.width - e.radius) { e.x = canvas.width - e.radius; }
+                        if (e.y < e.radius) { e.y = e.radius; }
+                        else if (e.y > canvas.height - e.radius) { e.y = canvas.height - e.radius; }
                     }
 
                     // V12.12: Lancer â charges a beam, then fires a piercing laser
                     if (e.type === 'lancer') {
                         if (!e.lancerCooldown) e.lancerCooldown = now;
-                        const distToP = Math.hypot(player.x - e.x, player.y - e.y);
+                        const distToP = vecToPlayer(e).dist;
                         if (!e.lancerCharging && now - e.lancerCooldown > 3200 && distToP < 350) {
                             e.lancerCharging = true;
                             e.lancerChargeStart = now;
@@ -6070,7 +7039,7 @@
 
                     // V12.12: Kamikaze â explodes when close to player, kills nearby enemies too
                     if (e.type === 'kamikaze' && e.kamikazeArmed) {
-                        const distK = Math.hypot(player.x - e.x, player.y - e.y);
+                        const distK = vecToPlayer(e).dist;
                         if (distK < player.radius + e.radius + 18) {
                             e.kamikazeArmed = false;
                             const blastR = 70;
@@ -6109,7 +7078,7 @@
                         bossHpPercent.textContent = `${Math.ceil(bossHpPct)}%`;
                     }
 
-                    const distToPlayer = Math.hypot(player.x - e.x, player.y - e.y);
+                    const distToPlayer = vecToPlayer(e).dist;
                     if(distToPlayer < player.radius + e.radius) {
                         if (player.shield.active) {
                             if (Math.random() < 0.1) {
@@ -6136,6 +7105,7 @@
                         sfx.playExplosion();
                         kills++;
                         killDisplay.textContent = kills;
+                        popHud(killDisplay);
                         // V13.5: achievement hook
                         if (window.ATEMIUS_ACH) window.ATEMIUS_ACH.event('kill', { type: e.type, kills, level, gameTime });
 
@@ -6166,6 +7136,32 @@
                         }
 
                         enemies.splice(i, 1);
+                    }
+                }
+
+                // V13.10.3: Gegner sollen sich nicht überlappen/stapeln können — sanft auseinanderschieben
+                for (let i = 0; i < enemies.length; i++) {
+                    const e1 = enemies[i];
+                    if (e1.type === 'boss') continue;
+                    for (let j = i + 1; j < enemies.length; j++) {
+                        const e2 = enemies[j];
+                        if (e2.type === 'boss') continue;
+                        const dx = e2.x - e1.x;
+                        const dy = e2.y - e1.y;
+                        const minDist = e1.radius + e2.radius;
+                        const distSq = dx * dx + dy * dy;
+                        if (distSq >= minDist * minDist) continue;
+                        if (distSq > 0.0001) {
+                            const dist = Math.sqrt(distSq);
+                            const overlap = (minDist - dist) * 0.5;
+                            const nx = dx / dist, ny = dy / dist;
+                            e1.x -= nx * overlap; e1.y -= ny * overlap;
+                            e2.x += nx * overlap; e2.y += ny * overlap;
+                        } else {
+                            const ang = Math.random() * Math.PI * 2;
+                            e1.x -= Math.cos(ang) * 0.5; e1.y -= Math.sin(ang) * 0.5;
+                            e2.x += Math.cos(ang) * 0.5; e2.y += Math.sin(ang) * 0.5;
+                        }
                     }
                 }
 
@@ -7954,6 +8950,7 @@
 
       function openLogin() {
         modal.classList.add('active');
+        if (window.__atemiusSfx) window.__atemiusSfx.playUIConfirm();
         if (window.__atemiusPause) window.__atemiusPause(true);
         if (currentAccount) {
           showProfileView();
@@ -7976,6 +8973,7 @@
       }
       function closeLogin() {
         modal.classList.remove('active');
+        if (window.__atemiusSfx) window.__atemiusSfx.playUIBack();
         if (window.__atemiusPause) window.__atemiusPause(false);
       }
 
@@ -8034,7 +9032,7 @@
       }
 
       document.querySelectorAll('#accountModal .nss-tab').forEach(b => {
-        b.addEventListener('click', () => switchTab(b.dataset.acctab));
+        b.addEventListener('click', () => { if (window.__atemiusSfx) window.__atemiusSfx.playUIClick(); switchTab(b.dataset.acctab); });
       });
 
       closeBtn.addEventListener('click', closeLogin);
@@ -8323,6 +9321,7 @@
           : ((d.friendReqToastTitle || 'FRIEND REQUEST') + ': ' + firstName.toUpperCase());
         if (subEl) subEl.textContent = d.friendReqToastSub || 'Tap to manage';
         toast.classList.add('visible');
+        if (window.__atemiusSfx) window.__atemiusSfx.playNotification();
         clearTimeout(_friendToastTimer);
         _friendToastTimer = setTimeout(() => toast.classList.remove('visible'), 6000);
         toast.onclick = () => {
@@ -9293,7 +10292,7 @@
     popupStack.appendChild(el);
     setTimeout(() => { try { el.remove(); } catch(_){} }, 4700);
     try {
-      if (window.__atemiusSfx && window.__atemiusSfx.playPowerup) window.__atemiusSfx.playPowerup();
+      if (window.__atemiusSfx && window.__atemiusSfx.playAchievementUnlock) window.__atemiusSfx.playAchievementUnlock();
     } catch(_){}
   }
 
@@ -9699,11 +10698,12 @@
      - Backwards-compatible with older saves (additive only)
 ============================================================ -->
 <style>
-  #atmShopOverlay{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:18px;
+  #atmShopOverlay{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;
     background:radial-gradient(ellipse at 50% 40%, rgba(20,5,40,0.97) 0%, rgba(2,3,10,0.99) 75%);
-    font-family:'Segoe UI',Tahoma,sans-serif;color:#e2e8f0;}
-  #atmShopOverlay.active{display:flex;animation:atmFade .35s ease;}
-  @keyframes atmFade{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+    font-family:'Segoe UI',Tahoma,sans-serif;color:#e2e8f0;
+    visibility:hidden;opacity:0;transform:scale(.96);pointer-events:none;
+    transition:opacity .3s cubic-bezier(.16,1,.3,1),transform .3s cubic-bezier(.16,1,.3,1),visibility .3s;}
+  #atmShopOverlay.active{visibility:visible;opacity:1;transform:scale(1);pointer-events:auto;}
   #atmShopOverlay .atm-shop-panel{position:relative;width:100%;max-width:880px;max-height:92vh;
     background:linear-gradient(160deg,rgba(8,12,28,0.96),rgba(18,8,32,0.96));
     border:1px solid rgba(0,229,255,0.25);border-radius:8px;box-shadow:0 0 60px rgba(168,85,247,0.18),inset 0 0 40px rgba(0,229,255,0.05);
@@ -9985,13 +10985,14 @@
     return Math.max(0, (last + 22*60*60*1000) - Date.now());
   }
   function claimDaily(){
-    if (!dailyAvailable()) return false;
+    if (!dailyAvailable()) { if (window.__atemiusSfx) window.__atemiusSfx.playUIError(); return false; }
     const reward = 150 + Math.min(7, DATA.daily.streak) * 50;
     DATA.coins += reward;
     DATA.stats.totalEarned += reward;
     DATA.daily.lastClaim = Date.now();
     DATA.daily.streak = (DATA.daily.streak || 0) + 1;
     persist();
+    if (window.__atemiusSfx) window.__atemiusSfx.playClaim();
     showToast('+'+reward+' ⬢ DAILY REWARD CLAIMED');
     renderShop();
     return true;
@@ -10096,6 +11097,7 @@
         const btn = document.createElement('button');
         btn.className='atm-btn claim'; btn.textContent=d.shopBtnClaim||'CLAIM';
         btn.onclick = () => {
+          if (window.__atemiusSfx) window.__atemiusSfx.playClaim();
           DATA.owned[item.id] = true; DATA.claimed[item.id] = true;
           persist(); showToast((d.shopBtnClaim||'CLAIM')+': '+item.name); renderShop();
         };
@@ -10107,11 +11109,12 @@
         btn.className='atm-btn'; btn.textContent=d.shopBtnBuy||'BUY';
         btn.disabled = DATA.coins < item.price;
         btn.onclick = () => {
-          if (DATA.coins < item.price) return;
+          if (DATA.coins < item.price) { if (window.__atemiusSfx) window.__atemiusSfx.playUIError(); return; }
           if (DATA.owned[item.id]) return;
           DATA.coins -= item.price;
           DATA.stats.totalSpent += item.price;
           DATA.owned[item.id] = true;
+          if (window.__atemiusSfx) window.__atemiusSfx.playPurchase();
           persist(); showToast((d.shopBtnBuy||'BUY')+': '+item.name); renderShop();
         };
         foot.appendChild(price); foot.appendChild(btn);
@@ -10125,6 +11128,7 @@
           const btn = document.createElement('button');
           btn.className='atm-btn equip'; btn.textContent=d.shopBtnEquip||'EQUIP';
           btn.onclick = () => {
+            if (window.__atemiusSfx) window.__atemiusSfx.playEquip();
             const key = item.id.replace(item.cat+'_','');
             DATA.equipped[item.cat] = key;
             persist(); renderShop();
@@ -10437,6 +11441,7 @@
 
   // =============== SHOP OPEN/CLOSE ===============
   function openShop(){
+    if (window.__atemiusSfx) window.__atemiusSfx.playUIConfirm();
     document.getElementById('atmShopOverlay').classList.add('active');
     renderShop();
     if (!openShop._raf){
@@ -10455,6 +11460,7 @@
     }
   }
   function closeShop(){
+    if (window.__atemiusSfx) window.__atemiusSfx.playUIBack();
     document.getElementById('atmShopOverlay').classList.remove('active');
   }
 
@@ -10464,6 +11470,7 @@
     document.getElementById('atmDailyBtn').addEventListener('click', claimDaily);
     document.querySelectorAll('#atmShopTabs .atm-tab').forEach(t => {
       t.addEventListener('click', () => {
+        if (window.__atemiusSfx) window.__atemiusSfx.playUIClick();
         document.querySelectorAll('#atmShopTabs .atm-tab').forEach(x => x.classList.remove('active'));
         t.classList.add('active');
         activeTab = t.getAttribute('data-cat');
@@ -10551,197 +11558,6 @@
   } else {
     init();
   }
-})();
-</script>
-
-<!-- v14: Orbiting particles for menu screens -->
-<script>
-(function() {
-    // Palette per screen theme
-    const THEMES = {
-        cyan: {
-            core: { r: 0, g: 229, b: 255 },
-            particles: [
-                { r: 0,   g: 229, b: 255 },
-                { r: 127, g: 255, b: 212 },
-                { r: 180, g: 255, b: 255 },
-                { r: 0,   g: 180, b: 220 }
-            ]
-        },
-        red: {
-            core: { r: 255, g: 59, b: 92 },
-            particles: [
-                { r: 255, g: 59,  b: 92  },
-                { r: 239, g: 68,  b: 68  },
-                { r: 191, g: 90,  b: 242 },
-                { r: 255, g: 120, b: 80  }
-            ]
-        },
-        gray: {
-            core: { r: 203, g: 213, b: 225 },
-            particles: [
-                { r: 203, g: 213, b: 225 },
-                { r: 148, g: 163, b: 184 },
-                { r: 100, g: 116, b: 139 },
-                { r: 226, g: 232, b: 240 }
-            ]
-        }
-    };
-
-    // Shared particle state (one orbit system, rendered to whichever canvas is active)
-    const NUM_ORBITS = 5;
-    const orbits = [];
-
-    function initOrbits() {
-        orbits.length = 0;
-        // 5 orbital rings, each with several particles
-        const rings = [
-            { r: 0.08, count: 3, speed: 0.0008, sizeMult: 1.4 },
-            { r: 0.14, count: 5, speed: 0.0005, sizeMult: 1.1 },
-            { r: 0.21, count: 7, speed: 0.00035, sizeMult: 0.9 },
-            { r: 0.30, count: 10, speed: 0.00022, sizeMult: 0.75 },
-            { r: 0.41, count: 14, speed: 0.00015, sizeMult: 0.6 }
-        ];
-        rings.forEach((ring, ri) => {
-            for (let i = 0; i < ring.count; i++) {
-                const baseAngle = (Math.PI * 2 / ring.count) * i + ri * 0.37;
-                orbits.push({
-                    ringRadius: ring.r,          // fraction of min(w,h)/2
-                    angle: baseAngle,
-                    speed: ring.speed * (0.85 + Math.random() * 0.3) * (Math.random() < 0.3 ? -1 : 1),
-                    size: (1.5 + Math.random() * 2.5) * ring.sizeMult,
-                    colorIdx: Math.floor(Math.random() * 4),
-                    alpha: 0.5 + Math.random() * 0.5,
-                    pulseOffset: Math.random() * Math.PI * 2,
-                    pulseSpeed: 0.001 + Math.random() * 0.002,
-                    trailLen: 4 + Math.floor(Math.random() * 6),
-                    trail: []
-                });
-            }
-        });
-    }
-
-    // Core brightness: read from the CSS/DOM or use a sensible default
-    // We derive it from the ac-core element brightness animation phase
-    function getCoreGlow(t) {
-        // Simulate ac-pulse 4.2s cycle; core scale between 1 and 1.05
-        const phase = (t % 4200) / 4200;
-        return 0.85 + 0.15 * Math.sin(phase * Math.PI * 2);
-    }
-
-    let lastTs = 0;
-
-    function tick(ts) {
-        const dt = Math.min(ts - lastTs, 50); // cap dt
-        lastTs = ts;
-
-        const coreGlow = getCoreGlow(ts);
-
-        // Update all particle angles
-        orbits.forEach(p => {
-            p.angle += p.speed * dt;
-            // Record trail point
-            p.trail.push({ angle: p.angle });
-            if (p.trail.length > p.trailLen) p.trail.shift();
-        });
-
-        // Draw to every canvas that belongs to a visible screen
-        const canvases = document.querySelectorAll('.menu-orbit-canvas');
-        canvases.forEach(canvas => {
-            const parent = canvas.parentElement;
-            if (!parent) return;
-            // Only draw if the parent screen is active (visible)
-            if (!parent.classList.contains('active')) return;
-
-            // Resize canvas to match displayed size
-            const dpr = window.devicePixelRatio || 1;
-            const W = canvas.offsetWidth;
-            const H = canvas.offsetHeight;
-            if (!W || !H) return;
-
-            if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
-                canvas.width = W * dpr;
-                canvas.height = H * dpr;
-            }
-
-            const ctx = canvas.getContext('2d');
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.clearRect(0, 0, W, H);
-
-            const cx = W / 2;
-            const cy = H / 2;
-            const baseR = Math.min(W, H) / 2;
-
-            const theme = THEMES[canvas.dataset.theme] || THEMES.cyan;
-            const palette = theme.particles;
-            const coreCol = theme.core;
-
-            orbits.forEach(p => {
-                const col = palette[p.colorIdx % palette.length];
-                const orbitR = baseR * p.ringRadius;
-                const pulse = 0.7 + 0.3 * Math.sin(ts * p.pulseSpeed + p.pulseOffset);
-                const brightness = pulse * coreGlow;
-                const alpha = p.alpha * brightness;
-
-                // Draw fading trail
-                for (let ti = 0; ti < p.trail.length; ti++) {
-                    const tFrac = (ti + 1) / p.trail.length;
-                    const ta = p.trail[ti].angle;
-                    const tx = cx + Math.cos(ta) * orbitR;
-                    const ty = cy + Math.sin(ta) * orbitR;
-                    const tAlpha = alpha * tFrac * 0.5;
-                    const tSize = p.size * tFrac * 0.7;
-                    ctx.beginPath();
-                    ctx.arc(tx, ty, tSize, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(${col.r},${col.g},${col.b},${tAlpha.toFixed(3)})`;
-                    ctx.fill();
-                }
-
-                // Draw main particle with glow
-                const px = cx + Math.cos(p.angle) * orbitR;
-                const py = cy + Math.sin(p.angle) * orbitR;
-
-                // Outer glow
-                const grad = ctx.createRadialGradient(px, py, 0, px, py, p.size * 4 * brightness);
-                grad.addColorStop(0, `rgba(${col.r},${col.g},${col.b},${(alpha * 0.6).toFixed(3)})`);
-                grad.addColorStop(1, `rgba(${col.r},${col.g},${col.b},0)`);
-                ctx.beginPath();
-                ctx.arc(px, py, p.size * 4 * brightness, 0, Math.PI * 2);
-                ctx.fillStyle = grad;
-                ctx.fill();
-
-                // Core dot
-                ctx.beginPath();
-                ctx.arc(px, py, p.size * brightness, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(${Math.min(255,col.r+80)},${Math.min(255,col.g+60)},${Math.min(255,col.b+40)},${(alpha).toFixed(3)})`;
-                ctx.fill();
-            });
-
-            // Subtle core halo at center
-            const haloR = baseR * 0.06 * coreGlow;
-            const haloGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, haloR * 3.5);
-            haloGrad.addColorStop(0, `rgba(${coreCol.r},${coreCol.g},${coreCol.b},${(0.18 * coreGlow).toFixed(3)})`);
-            haloGrad.addColorStop(1, `rgba(${coreCol.r},${coreCol.g},${coreCol.b},0)`);
-            ctx.beginPath();
-            ctx.arc(cx, cy, haloR * 3.5, 0, Math.PI * 2);
-            ctx.fillStyle = haloGrad;
-            ctx.fill();
-        });
-
-        requestAnimationFrame(tick);
-    }
-
-    // Init on DOMContentLoaded
-    function start() {
-        initOrbits();
-        requestAnimationFrame(tick);
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', start);
-    } else {
-        start();
-    }
 })();
 </script>
 
